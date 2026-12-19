@@ -20,4 +20,4 @@ enhance.go 实现 upscale、interpolate 和 enhance。默认预检，--run 才�
 
 ## 公开源码和工作流
 
-内置 Skill 与 CLI 一起构建。按 README 的安装步骤核对 `vcut version` 和 `vcut update --only skill --apply`。剪辑审核流程见 [漫剪 Skill](https://github.com/siyuan-liu31/manjian-skill)。CLI 组合命令的顺序没有改变，先补帧的工作流分开运行两条命令。仅 docs/showcase 中经授权的静音 README 示范用于非商用展示。禁止把用户媒体库、凭据和本地配置加入版本库。
+内置 Skill 与 CLI 一起构建。按 README 的安装步骤核对 `vcut version` 和 `vcut update --only skill --apply`。剪辑审核流程见 [AnimeFlow 漫剪 Skill](https://github.com/siyuan-liu31/animeflow)。CLI 组合命令的顺序没有改变，先补帧的工作流分开运行两条命令。仅 docs/showcase 中经授权的静音 README 示范用于非商用展示。禁止把用户媒体库、凭据和本地配置加入版本库。

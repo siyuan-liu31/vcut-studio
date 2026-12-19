@@ -8,7 +8,7 @@
 
 **オフライン検索** · **Go 製の単一バイナリ** · **JSON 出力** · **[MIT](LICENSE)**
 
-[インストール](#ソースからビルド) · [編集を試す](#まずは-2-秒の動画を作ってみる) · [Codex で使う](#codex-で使う) · [アニメ編集スキル](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ja.md)
+[インストール](#ソースからビルド) · [編集を試す](#まずは-2-秒の動画を作ってみる) · [Codex で使う](#codex-で使う) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
 
 ## 画質の比較
 
@@ -16,7 +16,7 @@
 
 ![振り向く動きの比較。左が処理前、右が処理後。ともに4分の1の速度](docs/showcase/turn.webp)
 
-[完成作のプレビューと確認の流れ](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ja.md#確認の流れ)もご覧ください。フィルターと色調補正を反映したラフカットを確認してから、採用したショットを仕上げます。
+[完成作のプレビューと確認の流れ](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md#確認の流れ)もご覧ください。フィルターと色調補正を反映したラフカットを確認してから、採用したショットを仕上げます。
 
 <details>
 <summary><b>目元と毛先を拡大</b> · 4K の映像に寄っても線を鮮明に保つには？</summary>
@@ -31,7 +31,7 @@
 
 ## ソースからビルド
 
-Git と Go 1.25 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.md#安装-vcut) · [編集用 Skill](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ja.md)
+Git と Go 1.25 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git

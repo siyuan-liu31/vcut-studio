@@ -8,7 +8,7 @@ Search footage where it lives. Narrow the list by folder, filename or tag, match
 
 **Offline search** · **One Go binary** · **JSON output** · **[MIT](LICENSE)**
 
-[Install VCut](#build-from-source) · [Try an edit](#try-a-two-second-edit) · [Use with Codex](#with-codex) · [Jianying Anime Edit](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.en.md)
+[Install VCut](#build-from-source) · [Try an edit](#try-a-two-second-edit) · [Use with Codex](#with-codex) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md)
 
 ## Before and after
 
@@ -16,7 +16,7 @@ Search footage where it lives. Narrow the list by folder, filename or tag, match
 
 ![Quarter-speed comparison of a head turn, before on the left and after on the right](docs/showcase/turn.webp)
 
-[See the finished edit and review workflow](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.en.md#review-workflow). Review the rough cut with filters and grading before refining the selected source shots.
+[See the finished edit and review workflow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md#review-workflow). Review the rough cut with filters and grading before refining the selected source shots.
 
 <details>
 <summary><b>Zoom in on the eyes and hair</b> · Keeping lines clear when cropping a 4K shot</summary>
@@ -31,7 +31,7 @@ Both images show the same frame. On the left, we cropped the interpolated footag
 
 ## Build from source
 
-Install Git and Go 1.25+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](README.md#安装-vcut) for PATH setup and [Jianying Anime Edit](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.en.md) for the editing workflow.
+Install Git and Go 1.25+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](README.md#安装-vcut) for PATH setup and [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md) for the editing workflow.
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git

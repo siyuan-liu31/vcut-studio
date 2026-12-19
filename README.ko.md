@@ -8,7 +8,7 @@
 
 **오프라인 검색** · **Go 실행 파일 하나** · **JSON 출력** · **[MIT](LICENSE)**
 
-[설치](#소스에서-빌드) · [편집 예제](#2초짜리-영상부터-만들어-보기) · [Codex에서 사용](#codex로-사용하기) · [애니메이션 편집 스킬](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ko.md)
+[설치](#소스에서-빌드) · [편집 예제](#2초짜리-영상부터-만들어-보기) · [Codex에서 사용](#codex로-사용하기) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
 
 ## 화질 비교
 
@@ -16,7 +16,7 @@
 
 ![돌아보는 동작의 4분의 1 속도 비교. 왼쪽은 처리 전, 오른쪽은 처리 후](docs/showcase/turn.webp)
 
-[완성본 미리보기와 검토 과정](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ko.md#검토-과정)도 살펴보세요. 필터와 색보정을 적용한 가편집본을 확인한 뒤 선택한 장면을 다듬습니다.
+[완성본 미리보기와 검토 과정](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md#검토-과정)도 살펴보세요. 필터와 색보정을 적용한 가편집본을 확인한 뒤 선택한 장면을 다듬습니다.
 
 <details>
 <summary><b>눈매와 머리카락 확대 비교</b> · 4K 영상을 확대해도 선을 또렷하게 유지하려면?</summary>
@@ -31,7 +31,7 @@
 
 ## 소스에서 빌드
 
-Git과 Go 1.25 이상이 필요합니다. 다음 명령은 macOS와 Linux용입니다. Windows에서는 `go build -trimpath -o vcut.exe .`로 빌드하고 `.\vcut.exe version`으로 확인하세요. [설치 안내](README.md#安装-vcut) · [편집 Skill](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ko.md)
+Git과 Go 1.25 이상이 필요합니다. 다음 명령은 macOS와 Linux용입니다. Windows에서는 `go build -trimpath -o vcut.exe .`로 빌드하고 `.\vcut.exe version`으로 확인하세요. [설치 안내](README.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git

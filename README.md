@@ -12,7 +12,7 @@
 
 ![四分之一速同步对照，左为原取帧，右为去重补帧后的版本](docs/showcase/turn.webp)
 
-**想从选镜一路做到成片？** 看 [剪映漫剪 Skill 的成片预览](https://github.com/siyuan-liu31/manjian-skill#readme)，按[审片流程](https://github.com/siyuan-liu31/manjian-skill#审片流程)先确认带滤镜和调色的粗剪，再精修通过的镜头。
+**想从选镜一路做到成片？** 看 [AnimeFlow 的成片预览](https://github.com/siyuan-liu31/animeflow#readme)，按[审片流程](https://github.com/siyuan-liu31/animeflow#审片流程)先确认带滤镜和调色的粗剪，再精修通过的镜头。
 
 <details>
 <summary><b>放大看眼睛和发梢</b> · 4K 素材推近后，如何保住线条？</summary>
@@ -122,7 +122,7 @@ vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
 
 从源码安装后运行 `vcut update --only skill --apply`，将内置的 `$vcut` Skill 安装到用户目录。新开 Codex 会话即可使用。若要连接剪映，请按[连接器说明](docs/integrations.md)准备剪映桌面版、Node.js 和 npm，另行执行 `vcut install --codex`。
 
-需要从参考片到成片的完整流程时，另装[剪映漫剪 Skill](https://github.com/siyuan-liu31/manjian-skill#安装)。先审带滤镜和调色的粗剪，通过后再从干净镜头补帧、超分，最后回填调色并加字幕和特效。Topaz 和 SVFI 需自行安装，当前适配 macOS。两步都做时先用 `vcut interpolate`，再用 `vcut upscale`，组合命令 `vcut enhance` 的顺序相反。使用前查看 `vcut help enhance` 和软件许可。
+需要从参考片到成片的完整流程时，另装[AnimeFlow 漫剪 Skill](https://github.com/siyuan-liu31/animeflow#安装)。先审带滤镜和调色的粗剪，通过后再从干净镜头补帧、超分，最后回填调色并加字幕和特效。Topaz 和 SVFI 需自行安装，当前适配 macOS。两步都做时先用 `vcut interpolate`，再用 `vcut upscale`，组合命令 `vcut enhance` 的顺序相反。使用前查看 `vcut help enhance` 和软件许可。
 
 下面的例子需要先用 `--probe` 或 `--visual` 获取片段时长。
 
