@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The editing Skill keeps revisions on separate timelines within one project and skips extra media bin imports and checks by default.
+
 ## v0.4.1 · 2026-12-19 · Security update
 
 - Rebuilt all five binaries with Go 1.27.5 and updated `golang.org/x/sys` to v0.44.0. Upgrade from v0.4.0 by replacing the executable. Index formats and CLI commands are unchanged.
