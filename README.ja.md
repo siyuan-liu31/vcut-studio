@@ -4,6 +4,10 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+**[VCut v0.4.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.0)** · macOS / Windows / Linux
+
+OS と CPU に合うファイルを選び、SHA256SUMS で検証してから展開します。バイナリは未署名です。ビルド済みのパッケージを使う場合、Go は不要です。
+
 フォルダー名やタグから候補を絞り、手元の静止画に近い映像を探して、必要な数秒だけを切り出せます。元の動画は移動も変更もしません。
 
 **オフライン検索** · **Go 製の単一バイナリ** · **JSON 出力** · **[MIT](LICENSE)**

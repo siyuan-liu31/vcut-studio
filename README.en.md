@@ -4,6 +4,10 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+**[Download VCut v0.4.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.0)** · macOS / Windows / Linux
+
+Choose your OS and CPU, verify the archive against SHA256SUMS, then extract it. The binaries are unsigned. No Go installation is needed for prebuilt packages.
+
 Search footage where it lives. Narrow the list by folder, filename or tag, match a still against your clips, then cut the seconds you want. Your originals stay in place.
 
 **Offline search** · **One Go binary** · **JSON output** · **[MIT](LICENSE)**

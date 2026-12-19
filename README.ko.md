@@ -4,6 +4,10 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+**[VCut v0.4.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.0)** · macOS / Windows / Linux
+
+운영체제와 CPU에 맞는 파일을 선택하고 SHA256SUMS로 검증한 뒤 압축을 푸세요. 실행 파일은 서명되지 않았습니다. 빌드된 패키지를 사용하면 Go를 설치할 필요가 없습니다.
+
 폴더 이름과 태그로 후보를 좁히고, 스크린샷 한 장으로 비슷한 장면을 찾아 필요한 몇 초만 이어 붙이세요. 원본은 제자리에 그대로 둡니다.
 
 **오프라인 검색** · **Go 실행 파일 하나** · **JSON 출력** · **[MIT](LICENSE)**

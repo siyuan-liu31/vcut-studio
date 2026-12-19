@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.0 · 2026-12-19 · GitHub Release
+
+- 发布 macOS 和 Linux 的 ARM64、x64 版本及 Windows x64 版本，附 SHA256SUMS。预编译程序包含 VCut Skill，可离线建立本地索引。
+- Added prebuilt archives for five targets, SHA-256 checksums and download links in all four README editions.
+
 ## 2026-12-19 · AnimeFlow
 
 - 漫剪工作流更名为 AnimeFlow，四种语言的 README 已更新跨项目链接。

@@ -101,7 +101,7 @@ vcut enhance input.mp4 output.mp4 --topaz-preset ./uhd.json --svfi-preset ./rife
 
 ## 更新与卸载
 
-`vcut update` 默认只查，`vcut update --apply` 可安装或更新私有连接器、cutcli、LibTV、HyperFrames 和内置 Skill。可用 `--only mcp|hf|libtv|cutcli|skill|vcut` 只处理其中一项。已安装版本来自 PATH 或私有目录，私有副本优先。使用供应商 HTTPS 发布渠道，外部二进制进行版本校验，未验证独立厂商签名。更新后重启连接器。Skill 被手动修改时保留原文件。当前没有 vcut 线上发布源，使用 `vcut update --from ./新版/vcut --apply` 指定已核验的本地程序。检查也会执行该程序读取版本。一起升级时各组件分别报告结果。
+`vcut update` 默认只查，`vcut update --apply` 可安装或更新私有连接器、cutcli、LibTV、HyperFrames 和内置 Skill。可用 `--only mcp|hf|libtv|cutcli|skill|vcut` 只处理其中一项。已安装版本来自 PATH 或私有目录，私有副本优先。使用供应商 HTTPS 发布渠道，外部二进制进行版本校验，未验证独立厂商签名。更新后重启连接器。Skill 被手动修改时保留原文件。可从 [GitHub Releases](https://github.com/siyuan-liu31/vcut-studio/releases) 手动下载。内置更新器不自动拉取 VCut 程序，使用 `vcut update --from ./新版/vcut --apply` 指定已核验的本地程序。检查也会执行该程序读取版本。一起升级时各组件分别报告结果。
 
 卸载时只移除本工具创建的条目。核对后可用 `codex mcp remove jianying` 移除注册，先备份 .local/share/vcut/indexes 内的手工标签和索引，再按需移除外部工具目录、安装的 vcut 文件和 CODEX_HOME/skills/vcut（默认 ~/.codex/skills/vcut）。不需要清理剪映工程。
 
