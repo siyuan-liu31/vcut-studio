@@ -1,0 +1,133 @@
+# VCut Studio
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+**用一张截图找回镜头，把需要的几秒剪出来。** 用文件名、目录和标签搜索硬盘里的视频，给自己的素材建一个离线索引。原片留在原位。
+
+[安装 VCut](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
+
+## 画质对比
+
+**同样是 60 帧，回头为什么会卡？** 左边是直接从 60 fps 素材取帧的旧版，人物动作有停顿。右边先去重、补帧，再按原卡点选帧和超分。留意眼睛转向和刘海的移动。
+
+![四分之一速同步对照，左为原取帧，右为去重补帧后的版本](docs/showcase/turn.webp)
+
+**想从选镜一路做到成片？** 看 [剪映漫剪 Skill 的成片预览](https://github.com/siyuan-liu31/manjian-skill#readme)，按[审片流程](https://github.com/siyuan-liu31/manjian-skill#审片流程)先确认带滤镜和调色的粗剪，再精修通过的镜头。
+
+<details>
+<summary><b>放大看眼睛和发梢</b> · 4K 素材推近后，如何保住线条？</summary>
+
+同一帧，左侧为补帧后直接裁切，右侧为补帧后用 Topaz Proteus v4 放大到 8K，再按相同构图合成。只处理入选的 26 帧。该例用 Topaz 自带的 FFmpeg 完成 2 倍超分，VCut 当前 UHD 预设输出最高为 4K。
+
+![同帧人脸与眼睛局部对照，左侧补帧，右侧补帧后超分](docs/showcase/detail.webp)
+
+</details>
+
+*以上是配合 SVFI 和 Topaz 制作的静音预览，仅获授权用于非商用展示，不在代码的 MIT 授权范围内。外部软件需另行安装。*
+
+## 安装 VCut
+
+第一次使用请准备 Git 和 [Go 1.25 或更新版本](https://go.dev/dl/)。以下命令从源码构建，基础检索无需剪映、Python 或账号。已经有同名程序时，请先检查安装位置并保留旧版本。
+
+**macOS / Linux** 可在终端运行
+
+```sh
+git clone https://github.com/siyuan-liu31/vcut-studio.git
+cd vcut-studio
+mkdir -p "$HOME/.local/bin"
+go build -trimpath -o "$HOME/.local/bin/vcut" .
+export PATH="$HOME/.local/bin:$PATH"
+vcut version
+```
+
+如果新开终端找不到命令，把上面的 `export PATH` 一行加入当前 Shell 的启动配置。macOS 默认 zsh 可用 `~/.zshrc`。
+
+**Windows x64** 可在 PowerShell 运行
+
+```powershell
+git clone https://github.com/siyuan-liu31/vcut-studio.git
+Set-Location vcut-studio
+$bin = Join-Path $HOME ".local\bin"
+New-Item -ItemType Directory -Force -Path $bin | Out-Null
+go build -trimpath -o (Join-Path $bin "vcut.exe") .
+$env:Path = "$bin;$env:Path"
+vcut version
+```
+
+如需长期使用，在 Windows 用户环境变量 Path 中加入上面的 `$bin` 实际路径。需要抽帧、剪辑或相似搜索时，另装包含 ffprobe 的 FFmpeg，用 `vcut deps media` 自检。
+
+**想用 Codex 帮你安装？** 可以直接发给它这句话。
+
+> 请从 https://github.com/siyuan-liu31/vcut-studio 获取源码，按 README 检查本机环境并安装 vcut 和内置 Skill。用临时目录测试检索，保留我已有的配置和素材，不连接外部服务。
+
+## 先看一次完整流程
+
+在仓库根目录或解压后的目录运行。演示需要 Python 3、FFmpeg（含 libx264）和 ffprobe。Windows 可用 `python examples/demo.py --bin vcut.exe`。
+
+```sh
+python3 examples/demo.py --bin "$(command -v vcut)"
+```
+
+```text
+1. Find    IMG_0042.mp4
+2. Match   IMG_0042.mp4
+3. Cut     vcut-demo.mp4 · 2.00 s
+```
+
+[演示脚本](examples/demo.py)在临时目录生成两段无声测试视频，建索引、加标签、按截图找回原片，然后把第三秒接到第一秒前面。只留下两秒的 MP4。已有同名文件时可用 `--output 新文件.mp4`。
+
+## 换成自己的素材
+
+支持 macOS 和 Linux 的 ARM64、x64，以及 Windows x64。若使用单独分发的未签名二进制包，请核对来源与 SHA256SUMS。
+
+**第一步，选一个目录。** 只需要可执行文件，无需账号、剪映或 Python。把 `./Footage` 换成你的目录。即使文件名全是编号，也能用上级目录名检索。
+
+```sh
+vcut index ./Footage --name trip
+vcut find 海边 --index trip --limit 3
+```
+
+**第二步，给画面一个名字。** 将 `CLIP_ID` 换成上一步结果中的 id。标签写在本地索引里，不改文件名。
+
+```sh
+vcut tag CLIP_ID --index trip --add 逆光 候选
+vcut find "海边 逆光" --index trip
+```
+
+**第三步，用画面找镜头。** 装好 FFmpeg 和 ffprobe 后，在原库上追加画面指纹。换成自己的截图和视频路径。
+
+```sh
+vcut index --refresh --name trip --visual
+vcut similar still.jpg --index trip --limit 3
+vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
+```
+
+最后一行先取第 3 至 5 秒，再接开头 1 秒。相似度按三张采样帧的颜色分布计算，适合找构图和色调相近的候选。人物身份和动作需要自己核对。
+
+## 选择需要的能力
+
+| 你想做什么 | 命令 | 需要什么 |
+| --- | --- | --- |
+| 试扫目录，不写索引 | `vcut index ./Footage --name test --dry-run` | 仅 vcut |
+| 用自己的词库搜片 | `vcut index --refresh --name trip --profile @examples/keywords.json` | [词库示例](examples/keywords.json) |
+| 按时长筛选 | `vcut find --index trip --max-seconds 4` | 建库加 --probe 或 --visual |
+| 排查缺少的工具 | `vcut deps visual` | 返回缺项和安装建议 |
+| 检查动效工程 | `vcut hf check ./demo` | HyperFrames |
+| 预览静音 4K 超分与补帧方案 | `vcut enhance in.mp4 out.mp4 --topaz-preset ./uhd.json` | macOS · Topaz Video AI 7 + SVFI · `vcut help enhance` |
+| 打开剪映工程列表 | `vcut list` | 剪映桌面版和官方 MCP |
+
+在已配置漫剪工作室的电脑上，原来的 `vcut find` 默认查旧库。指定 `--index` 查通用库。两套索引互不改写。默认索引目录是 `~/.local/share/vcut/indexes`，包含本地路径、标签和可选指纹，请勿公开。
+
+## 给 Codex 使用
+
+从源码安装后运行 `vcut update --only skill --apply`，将内置的 `$vcut` Skill 安装到用户目录。新开 Codex 会话即可使用。若要连接剪映，请按[连接器说明](docs/integrations.md)准备剪映桌面版、Node.js 和 npm，另行执行 `vcut install --codex`。
+
+需要从参考片到成片的完整流程时，另装[剪映漫剪 Skill](https://github.com/siyuan-liu31/manjian-skill#安装)。先审带滤镜和调色的粗剪，通过后再从干净镜头补帧、超分，最后回填调色并加字幕和特效。Topaz 和 SVFI 需自行安装，当前适配 macOS。两步都做时先用 `vcut interpolate`，再用 `vcut upscale`，组合命令 `vcut enhance` 的顺序相反。使用前查看 `vcut help enhance` 和软件许可。
+
+下面的例子需要先用 `--probe` 或 `--visual` 获取片段时长。
+
+> 用 $vcut 从 trip 库找三个 4 秒以内、标过“逆光”的镜头。只列路径和时长，先别剪。
+
+本地检索不会把未命中的关键词发到网盘。夸克、剪映、LibTV 等外部服务按需启用，可能传输数据或产生费用。工具帮助和部分错误提示目前为中文。
+
+[本地索引详解](docs/local-index.md) · [外部工具与安装](docs/integrations.md) · [贡献指南](CONTRIBUTING.md) · [更新日志](CHANGELOG.md)

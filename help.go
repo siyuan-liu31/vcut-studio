@@ -1,0 +1,265 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os/exec"
+	"sort"
+	"strings"
+)
+
+const overview = `VCut Studio · 视频剪辑与生成
+  index 目录 | find [关键词] | tag 编号 | similar 编号或图片 | quark search 关键词
+  plugins | deps | media probe / frame / cut | hf lint / check / timeline / render
+  upscale (Topaz) | interpolate (SVFI) | enhance (两步)
+  doctor | project list / state / open / create
+  ai create / edit | hub create / edit | task status / wait / cancel
+  preview | export | tools | mcp call / serve | notice
+  libtv models / node / generate / download | legacy <cutcli 参数>
+  install | update | version
+vcut help <命令、官方工具名、errors 或 all>     vcut help mcp`
+
+var pages = map[string]string{
+	"index": `vcut index 目录 [--name 库名] [--profile 词库] [--probe] [--visual] [--dry-run]
+vcut index --refresh [--name 库名] [--profile 词库] [--probe] [--visual] [--dry-run]
+vcut index --list
+默认库名 default。按目录和文件名离线建库，略过隐藏项和软链接。--dry-run 仅预览。
+--probe 用 ffprobe 读时长、分辨率和帧率。--visual 另用 FFmpeg 建画面指纹。
+词库可选 general、anime、film、vlog、product 或 @本地JSON文件。只扩展关键词。
+刷新复用同路径、大小和修改时间的记录，保留已有探测级别和标签。
+例  vcut index ./素材 --name travel --profile vlog --visual
+    vcut find 海岸 --index travel --max-seconds 4
+只写用户索引目录，可用 VCUT_INDEX_DIR 指定独立绝对路径。`,
+	"tag": `vcut tag 编号 [--index 库名] --add 标签 [更多标签]
+vcut tag 编号 [--index 库名] --remove 标签 [更多标签]
+只修改通用库标签，按相对路径关联。例  vcut tag ID --index travel --add 海边 逆光`,
+	"similar": `vcut similar 编号或图片 [--index 库名] [--distance 0..100] [--limit 1..50]
+需要 --visual 索引。视频取三个采样点比较空间颜色，图片取最接近的采样帧。
+图片支持 PNG、JPEG、WebP、BMP。距离越小越接近，不能据此确认人物或动作。
+例  vcut similar shot.png --index travel --limit 3
+查旧漫剪指纹用 vcut find --source clips --similar 编号。`,
+	"find": `vcut find [关键词] [--index 库名] [--source local|clips|asset|quark] [--limit 1..50]
+默认本地查询 5 条。已配置漫剪的机器沿用 clips。指定 --index 明确使用通用库。
+local  --id 编号 --offset 数量 --min-seconds 秒 --max-seconds 秒 --resolution 宽x高
+       空格分隔关键词同时匹配相对路径或标签。--similar 见 vcut help similar。
+       --show、--person、--action、--tags、--label 在通用库作为关键词。
+clips  --root 素材目录 --show 作品 --person 人物 --action 动作 --id 编号
+       --episode 集数 --label 标签 --group 分组 --tags 画面 --status 状态
+       --min-seconds 秒 --max-seconds 秒 --offset 条数
+       --similar 编号 [--distance 0..100] [--show 作品] 查已有画面指纹
+asset  --library 资产库 --show 作品 --person 人物 --action 动作 --kind 分类
+       --season 季 --episode 集 --cursor 游标 或 --resolve ID [--revision 版本]
+quark  --parent 目录FID --type mix|video|album|doc|audio|dir|package|other|app
+例  vcut find 回头 --max-seconds 4 --limit 3
+    vcut find --source asset --kind clip --action 回头
+    vcut find --source quark 片头 --type video
+已有短片从自身零秒剪，sourceRange 为原片微秒区间。`,
+	"quark": `vcut quark search 关键词 [--type video] [--parent 目录FID] [--limit 5]
+仅调用官方 quarkclouddrive 搜索，使用已有登录态。只限制展示条数，完整清单以 artifact 为准。
+例  vcut quark search 片头 --type video
+不下载、转存或分享。需要账号授权时交给官方 Skill。非空 notice.text 须原样展示。`,
+	"plugins": `vcut plugins  列出工具版本、缺失依赖和仅限 Codex 调用的能力。`,
+	"deps": `vcut deps [local|visual|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
+按功能检查依赖，缺项返回 E_DEP 与安装建议。不会自动安装。
+例  vcut deps media hf`,
+	"enhance": `vcut enhance 输入.mp4 输出.mp4 --topaz-preset 名称或JSON [--svfi-preset INI]
+vcut upscale 输入.mp4 输出.mp4 --topaz-preset 名称或JSON
+vcut interpolate 输入.mp4 输出.mp4 [--svfi-preset INI]
+默认预检。--run 执行，--keep-work 保留中间文件和日志。仅静音输出，输入有声音时须加 --mute。
+使用方形像素、无旋转的逐行 SDR 短片。请留意 notice 中的商用限制。
+macOS 本地，先 Topaz Video AI 7 Proteus v4 16:9 转 UHD H.264，再 SVFI OLS RIFE 提帧。
+仅使用可信预设。默认读取 OLS/SVFI.ini，关闭 SVFI 超分后使用。保持 Steam 在线。
+vcut deps topaz svfi 检查程序。路径可设 VCUT_TOPAZ_DIR (.app/Contents)、VCUT_OLS_DIR、VCUT_SVFI_ROOT。
+不覆盖目标。失败查看 work 中的日志。例  vcut enhance a.mp4 b.mp4 --topaz-preset ./uhd.json --run`,
+	"media": `vcut media probe 本地视频
+vcut media frame 输入.mp4 秒数 输出.png
+vcut media cut 输入.mp4 0:2.5,6:8 输出.mp4
+按起止秒数顺序截取合并，结束点不含，保留首条原音轨，静音源保持静音。
+使用本机 FFmpeg 和 ffprobe，H.264/AAC 重编码。禁止覆盖已有目标。`,
+	"hf": `vcut hf <命令> [原参数]    私有 HyperFrames CLI，支持
+` + hfCommands + `
+例  vcut hf lint ./demo     默认最多五项，完整输出加 --json
+    vcut hf check ./demo
+    vcut hf render ./demo -o result.mp4
+查看各工具参数用 vcut hf <命令> --help。需要 Node.js 22.19+ 和 FFmpeg，检查及渲染还需要浏览器。`,
+	"update": `vcut update [--only vcut|skill|mcp|cutcli|libtv|hf] [--apply] [--from 新版vcut可执行文件]
+默认只查。--apply 安装或更新私有副本，并同步内置 Skill，保留手改文件。
+vcut 暂无线上发布源，--from 仅指向可信新版程序，检查时会运行其 --version。
+例  vcut update --only libtv --apply    原 PATH 上的程序不改动。`,
+	"libtv": `vcut libtv models [关键词]    精简视频模型列表
+vcut libtv <命令> --help    查看官方画布、项目、节点、上传、下载或模型参数
+vcut libtv node create 镜头 -p 画布ID -t video -s 'model=Seedance 2.5' -s resolution=480p -s duration=5 --prompt 描述
+vcut libtv generate 节点 --project 画布ID [--group 分组] --model 完整模型名 --credits 每条预计积分 --refs none|video
+  只检查已保存的单节点。核实接线后填写 refs，none 表示无视频参考。credits 为已有估价。
+  提交需附 --check 上次输出的校验值 --submit。变更后重查，不自动重跑。
+  单价超过 20、Seedance 2.5 高于 480p、用视频参考，分别在获批后附
+  --approve-cost、--approve-resolution、--approve-video。其它操作只用已授权素材。
+vcut libtv download -p 画布ID -n 节点 -o 目录
+屏蔽直接 --run、分组生成、视频高清及样片转正片。节点创建等原生命令直接生效。`,
+	"project": `vcut project list [--query 名称] [--kind editor|hub] [--limit 1..50] [--cursor 游标]
+默认最近 5 个。hasMore 为真时，保持条件、用 nextCursor 翻页。
+vcut project state [--kind editor|hub]
+vcut project open 工程ID [--kind editor|hub] [--session 对话ID]
+vcut project create [--name 名称] [--kind editor|hub] [--session ID] [--request-id ID] [--confirm]
+默认 editor。未指定 --confirm 仅计划创建。list/state/open 可省略 project。
+例  vcut project list --query 片头 --limit 2`,
+	"ai": `vcut ai create [--name 名称] --text 原话 [--file 本地路径]... [--submit]
+vcut ai edit 工程ID --text 原话 [--file 本地路径]... [--submit]
+Hub 画布改用 vcut hub create 或 vcut hub edit。画布需在当前宿主看到后按原回执续接。
+--text - 从标准输入读取。最多 2999 字符、10 个文件。默认仅本地计划。
+--session 对话ID 默认 CODEX_THREAD_ID 或随机。--request-id 指定请求编号。
+--submit 实际向剪映发送，会涉及素材和积分，首次先读 vcut notice。
+例  vcut ai edit PROJECT --text '校对现有字幕'   （不提交）`,
+	"task": `vcut task status 任务ID [--kind editor|hub]
+vcut task wait 任务ID [--kind editor|hub] [--timeout 10m]
+vcut task cancel 任务ID [--kind editor|hub] [--confirm]
+默认 editor。status 单次查询。cancel 需明确授权，未确认时仅输出计划。
+例  vcut task wait TASK --kind hub --timeout 15m`,
+	"preview": `vcut preview 工程ID
+vcut preview 工作区ID --kind hub [--video 成片ID]
+仅请求预览卡片，终端无法展示时返回 E_CARD。未导出，不能证明播放。例  vcut preview PROJECT`,
+	"export": `vcut export 工程ID [--request-id ID] [--confirm]
+vcut export 工作区ID --kind hub [--video 成片ID] [--job 原导出ID] [--confirm]
+--dir 目录 --title 文件名 --resolution original|480P|720P|1080P|2K|4K|8K
+--format MP4|MOV --fps 23.976|23.98|24|25|29.97|30|50|59.94|60|120
+省略按剪映设置。无 --confirm 只生成计划。多格式导出参见 vcut help export_video。
+例  vcut export PROJECT --resolution 1080P --fps 29.97`,
+	"mcp": `vcut mcp serve   以标准输入输出运行原版剪映 MCP。vcut mcp 同义。
+vcut tools       列出安装包的所有工具。vcut help 工具名 查看官方说明和参数。
+vcut mcp call 工具名 [--args JSON|@文件|-] [--execute] [--fields a,b.c] [--raw]
+按官方参数单次直调，无自动轮询。非只读工具需 --execute，否则只打印计划。
+仅 App 可用的接口由支持 MCP Apps 的客户端调用。--raw 含敏感回执，按需使用。
+例  vcut mcp call list_projects --args '{"pageSize":1}'`,
+	"legacy": `vcut legacy 原参数 或 vcut cutcli 原参数 原样转交 PATH 中的 cutcli。
+draft 草稿/打包，cloud 云渲染，timer 定时，captions 字幕，text-style 高亮，keyframes 关键帧，masks 蒙版，query 素材检索。
+以下命令可直接写 vcut <命令>，参数、输出及退出码透传
+` + legacy + `
+例  vcut draft --help    vcut legacy --version    vcut videos add --help`,
+	"install": `vcut install [--skill] [--codex]
+安装锁定版官方连接器到 ~/.local/share/vcut/connector，需要 Node.js 18.17+ 和 npm。
+--skill 将精简技能装入 Codex。--codex 额外注册官方 jianying MCP，保留已有条目。
+安装后新开 Codex 会话。例  vcut install --skill --codex`,
+	"errors": `退出码 / code
+0 成功、单次快照或 dry_run。非终态不表示任务完成。
+1 E_NATIVE / E_STOP 官方失败或已停止，查看 nativeCode。
+2 E_USAGE 参数错误。3 E_INPUT / E_CARD / E_CLIENT 等待人工处理。
+4 E_WAIT 停止本地等待，原任务可能继续。5 E_CONNECT / E_RPC / E_DISCOVERY 连接异常。
+6 E_ID / E_POLL / E_REPLY / E_FILE 回执、轮询或产物校验失败。
+14 E_TOPAZ 超分预设或运行失败。15 E_SVFI 补帧预设或运行失败。
+13 E_INDEX 通用索引或标签错误。12 E_SEARCH 素材检索失败。9 E_DEP 缺少依赖。10 E_HF 工程检查失败。11 E_MEDIA 媒体处理失败。2 E_EXISTS 已有输出。
+7 E_INSTALL / E_UPDATE 安装或更新失败。8 E_LIBTV 官方节点异常。3 E_PREFLIGHT 待核对。127 E_EXEC 找不到外部程序。旧命令保留 cutcli 的退出码。
+有 mcp 时按 server、tool、arguments 切到原生接口核对。未知结果禁止重复提交。`,
+}
+
+const generic = `用 --fields a,b.c 仅补充需要的字段，--raw 返回完整结构化回执。创作、导出、任务支持 --once 单查或 --timeout 10m 限制等待，默认按官方心跳跟进。错误见 vcut help errors。`
+
+func help(args []string) int {
+	if len(args) == 0 {
+		fmt.Println(overview)
+		return 0
+	}
+	k := args[0]
+	if k == "libtv" && len(args) > 1 && contains("models generate", args[1]) {
+		fmt.Println(pages[k])
+		return 0
+	}
+	if k == "libtv" && len(args) > 1 {
+		return libtv(append(args[1:], "--help"))
+	}
+	if k == "all" {
+		fmt.Println(overview)
+		for _, n := range strings.Fields("index find similar tag plugins deps quark media enhance hf install update project ai task preview export mcp legacy libtv errors") {
+			fmt.Println("\n" + pages[n])
+		}
+		fmt.Println(generic)
+		if _, e := catalog(); e == nil {
+			return help([]string{"tools"})
+		}
+		fmt.Println("可选功能：安装剪映连接器后用 vcut tools 查看其接口。")
+		return 0
+	}
+	if k == "doctor" {
+		fmt.Println("vcut doctor [--raw]  检查本地客户端、连接器、工具数与可选 cutcli 版本。")
+		return 0
+	}
+	if k == "upscale" || k == "interpolate" {
+		k = "enhance"
+	}
+	if k == "hub" {
+		k = "ai"
+	}
+	if contains("list state open", k) {
+		k = "project"
+	}
+	if k == "cutcli" {
+		k = "legacy"
+	}
+	if contains(legacy, k) {
+		return passthrough(exec.Command(binary("cutcli"), append(args, "--help")...))
+	}
+	if s := pages[k]; s != "" {
+		fmt.Println(s)
+		if contains("ai project export preview task", k) {
+			fmt.Println(generic)
+		}
+		return 0
+	}
+	c, e := catalog()
+	if e != nil {
+		return problem(7, "E_INSTALL", e)
+	}
+	if k == "notice" {
+		_, notice, ok := strings.Cut(strings.Split(c.Instructions, "统一工具")[0], "：")
+		if !ok || notice == "" {
+			return problem(6, "E_REPLY", fmt.Errorf("无法提取告知，请读官方说明"))
+		}
+		fmt.Println(notice)
+		return 0
+	}
+	if k == "tools" {
+		for _, t := range c.Tools {
+			suffix := ""
+			if appOnly(t) {
+				suffix = " [App]"
+			}
+			fmt.Println(t.Name + suffix)
+		}
+		return 0
+	}
+	t, e := lookup(k)
+	if e != nil {
+		return problem(2, "E_USAGE", e)
+	}
+
+	if len(args) > 1 && args[1] == "--schema" {
+		b, _ := json.Marshal(t.InputSchema)
+		fmt.Println(string(b))
+		return 0
+	}
+	fmt.Println(t.Name, t.Description)
+	props := obj(t.InputSchema["properties"])
+	keys := []string{}
+	for k := range props {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	required, _ := t.InputSchema["required"].([]any)
+	for _, key := range keys {
+		v := obj(props[key])
+		suffix := ""
+		for _, req := range required {
+			if key == req {
+				suffix = "*"
+			}
+		}
+		fmt.Printf("  %s%s %s", key, suffix, str(v["type"]))
+		for _, n := range strings.Fields("enum minimum maximum maxLength maxItems pattern") {
+			if v[n] != nil {
+				fmt.Printf(" %s=%v", n, v[n])
+			}
+		}
+		fmt.Println(" " + str(v["description"]))
+	}
+	fmt.Println("* 必填。完整约束用 vcut help", k, "--schema")
+	return 0
+}

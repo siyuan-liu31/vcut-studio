@@ -1,0 +1,88 @@
+# VCut Studio
+
+**You remember the shot by the sea. Your camera remembers IMG_0042.**
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+Search footage where it lives. Narrow the list by folder, filename or tag, match a still against your clips, then cut the seconds you want. Your originals stay in place.
+
+**Offline search** · **One Go binary** · **JSON output** · **[MIT](LICENSE)**
+
+## Build from source
+
+Install Git and Go 1.25+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](README.md#安装-vcut) for PATH setup and [Jianying Anime Edit](https://github.com/siyuan-liu31/manjian-skill) for the editing workflow.
+
+```sh
+git clone https://github.com/siyuan-liu31/vcut-studio.git
+cd vcut-studio
+go build -trimpath -o vcut .
+./vcut version
+```
+
+## Try a two-second edit
+
+From the extracted folder, run the [demo](examples/demo.py) with Python 3, FFmpeg with libx264, and ffprobe. On Windows use `python examples/demo.py --bin .\vcut.exe`.
+
+```sh
+python3 examples/demo.py --bin ./vcut
+```
+
+```text
+1. Find    IMG_0042.mp4
+2. Match   IMG_0042.mp4
+3. Cut     vcut-demo.mp4 · 2.00 s
+```
+
+The demo creates two silent test clips in a temporary library, tags a pick, finds it again from a still and cuts the third second before the first. Only the MP4 remains. If the file already exists, pass `--output another.mp4`.
+
+## Bring your own footage
+
+Put the binary on your PATH. Builds target macOS and Linux on ARM64 and x64, plus Windows x64. To build from source with Go 1.25+, run `go build -trimpath -o vcut .` from the project root. Use `vcut.exe` on Windows. Binaries are unsigned. Verify the archive against SHA256SUMS.
+
+**1. Pick a folder.** Basic indexing needs only the binary. Replace `./Footage` with your directory. A parent folder named coast makes even numbered clips searchable.
+
+```sh
+vcut index ./Footage --name trip
+vcut find coast --index trip --limit 3
+```
+
+**2. Name the moment.** Replace CLIP_ID with an id from the results. Tags live in the index. Filenames stay intact.
+
+```sh
+vcut tag CLIP_ID --index trip --add backlit pick
+vcut find "coast backlit" --index trip
+```
+
+**3. Match a still.** Install FFmpeg and ffprobe, then add visual fingerprints to the same library. Substitute your own paths.
+
+```sh
+vcut index --refresh --name trip --visual
+vcut similar still.jpg --index trip --limit 3
+vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
+```
+
+The edit joins seconds 3–5 to the opening second. Visual matching compares spatial colour patterns from three sampled frames. Use it to shortlist similar compositions and palettes. Check people and actions yourself.
+
+## Useful switches
+
+| Goal | Command | Requires |
+| --- | --- | --- |
+| Preview a scan without writing | `vcut index ./Footage --name test --dry-run` | vcut alone |
+| Supply synonyms | `vcut index --refresh --name trip --profile @examples/keywords.json` | [Example vocabulary](examples/keywords.json) |
+| Filter by duration | `vcut find --index trip --max-seconds 4` | Index with --probe or --visual |
+| Check dependencies | `vcut deps visual` | Reports missing tools and setup hints |
+| Check a motion graphics project | `vcut hf check ./demo` | HyperFrames |
+| Preview a silent 4K upscale and interpolation job | `vcut enhance in.mp4 out.mp4 --topaz-preset ./uhd.json` | macOS · Topaz Video AI 7 + SVFI · `vcut help enhance` |
+| List Jianying projects | `vcut list` | Jianying desktop and its official MCP |
+
+Existing Manjian installations keep their default search. Use `--index` for a separate native library. Indexes live under `~/.local/share/vcut/indexes` by default. Keep them private. They contain paths, labels and optional fingerprints.
+
+## With Codex
+
+Run `vcut update --only skill --apply` to install just the bundled skill. For the optional Jianying connection, run `vcut install --skill --codex`. Try this in a new session.
+
+> Use $vcut to find three backlit clips under four seconds in the trip library. Show paths and durations only.
+
+Local queries stay local, even on a miss. Explicit integrations such as Quark Drive, Jianying and LibTV may send data or cost credits. CLI help and some diagnostics are currently in Chinese.
+
+[Local index](docs/local-index.md) · [Integrations in Chinese](docs/integrations.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)

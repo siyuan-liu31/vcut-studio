@@ -1,0 +1,34 @@
+# Changelog
+
+## 2026-12-19 · 首次公开源码
+
+- 增加从 Git 构建和安装 VCut 的步骤。内置 Skill 加入粗剪调色、审核、逐镜画质处理与局部返修检查。
+
+## 0.4.0 · 2026-12-18
+
+- Added optional macOS adapters for Topaz Video AI 7 and SVFI OLS. Preview a silent job with `vcut enhance`, then add `--run` to process it locally.
+- 新增单独超分、单独补帧及串联处理。读取可信的本机预设，隔离任务目录，验证输出并防止覆盖。同步更新依赖检查、错误码和 Codex Skill。
+
+## 0.3.0 · 2026-12-18
+
+- Added standalone local indexing, incremental refreshes, tag editing and still-to-video search. Existing Manjian routing is preserved.
+- Added four README editions, a reproducible offline demo, Linux builds and multi-platform tests.
+- 通用库可检索普通目录和相机编号文件。自定义词库与标签留在独立索引中。画面和时长功能按需启用，不安装剪映也能查看本地帮助。
+
+## 0.2.0 · 2026-12-18
+
+- 项目改名 VCut Studio，命令保留 vcut。增加按功能的依赖自检和安装建议。
+- 接入漫剪文字及画面索引、创作资产库和夸克搜索，按来源选择，不跨库自动传递关键词。
+- 增加本地视频探测、抽帧和多段剪辑，接入 HyperFrames 的检查、时间线、截图和渲染。
+- 支持独立更新 HyperFrames，精简 Codex 处理工程检查的回执。
+
+## 0.1.1 · 2026-12-18
+
+- 主命令、Codex Skill 和安装包统一更名为 vcut，帮助覆盖剪辑和视频生成。
+- 支持旧版连接器环境变量和更新组件别名。
+
+## 0.1.0 · 2026-12-18
+
+- 提供剪映官方 MCP 的 Go CLI、原生调用、精简输出、任务跟进、错误恢复和分层帮助。
+- 增加 cutcli 兼容入口、LibTV 单节点视频检查和生成、私有更新及 Codex Skill。
+- 在 macOS Apple Silicon 验证只读查询。Intel 和 Windows 包通过交叉编译，尚未实机验证。

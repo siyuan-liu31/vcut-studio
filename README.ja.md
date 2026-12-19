@@ -1,0 +1,88 @@
+# VCut Studio
+
+**海辺で撮ったあのカット。ファイル名まで覚えていますか？**
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+フォルダー名やタグから候補を絞り、手元の静止画に近い映像を探して、必要な数秒だけを切り出せます。元の動画は移動も変更もしません。
+
+**オフライン検索** · **Go 製の単一バイナリ** · **JSON 出力** · **[MIT](LICENSE)**
+
+## ソースからビルド
+
+Git と Go 1.25 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.md#安装-vcut) · [編集用 Skill](https://github.com/siyuan-liu31/manjian-skill)
+
+```sh
+git clone https://github.com/siyuan-liu31/vcut-studio.git
+cd vcut-studio
+go build -trimpath -o vcut .
+./vcut version
+```
+
+## まずは 2 秒の動画を作ってみる
+
+展開したフォルダーで [デモ](examples/demo.py)を実行します。Python 3、libx264 対応の FFmpeg、ffprobe が必要です。Windows では `python examples/demo.py --bin .\vcut.exe` を使います。
+
+```sh
+python3 examples/demo.py --bin ./vcut
+```
+
+```text
+1. Find    IMG_0042.mp4
+2. Match   IMG_0042.mp4
+3. Cut     vcut-demo.mp4 · 2.00 s
+```
+
+一時フォルダーに無音のテスト動画を 2 本作り、タグを付け、静止画から元の動画を探します。最後に 2〜3 秒の部分と冒頭 1 秒をつなぎます。残るのは完成した MP4 だけです。同名ファイルがある場合は `--output another.mp4` で別名を指定します。
+
+## 自分の素材で試す
+
+macOS と Linux は ARM64・x64、Windows は x64 向けです。実行ファイルを PATH の通った場所に置いてください。ソースからビルドする場合は Go 1.25 以上で `go build -trimpath -o vcut .` を実行します。Windows の出力名は `vcut.exe` です。バイナリは未署名のため、配布元と SHA256SUMS を確認してください。
+
+**1. 素材フォルダーを選ぶ。** 基本検索は vcut 単体で使えます。`./Footage` を自分のフォルダーに置き換えてください。「海辺」フォルダーにある連番ファイルも検索できます。
+
+```sh
+vcut index ./Footage --name trip
+vcut find 海辺 --index trip --limit 3
+```
+
+**2. 印象に残った場面にタグを付ける。** CLIP_ID を検索結果の id に置き換えます。タグはインデックスに保存されます。
+
+```sh
+vcut tag CLIP_ID --index trip --add 逆光 候補
+vcut find "海辺 逆光" --index trip
+```
+
+**3. 静止画から似たカットを探す。** FFmpeg と ffprobe を用意し、同じライブラリに映像の特徴を追加します。画像と動画のパスは実際のものに変更してください。
+
+```sh
+vcut index --refresh --name trip --visual
+vcut similar still.jpg --index trip --limit 3
+vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
+```
+
+最後のコマンドは 3〜5 秒の部分に冒頭 1 秒をつなぎます。類似検索では動画から 3 枚のフレームを抽出し、画面内の色の分布を比較します。構図や色調で候補を絞り、人物や動作は映像を見て確認してください。
+
+## 目的別の使い方
+
+| 目的 | コマンド | 補足 |
+| --- | --- | --- |
+| 書き込まずに確認 | `vcut index ./Footage --name test --dry-run` | vcut 単体 |
+| 類義語を登録 | `vcut index --refresh --name trip --profile @examples/keywords.json` | [辞書の例](examples/keywords.json) |
+| 長さで絞り込む | `vcut find --index trip --max-seconds 4` | 作成時に --probe または --visual |
+| 必要なツールを確認 | `vcut deps visual` | 不足分と導入方法を表示 |
+| モーションの確認 | `vcut hf check ./demo` | HyperFrames |
+| 無音の 4K 拡大とフレーム補間の設定を確認 | `vcut enhance in.mp4 out.mp4 --topaz-preset ./uhd.json` | macOS · Topaz Video AI 7 + SVFI · `vcut help enhance` |
+| 剪映のプロジェクト一覧 | `vcut list` | 剪映デスクトップ版と公式 MCP |
+
+Manjian を設定済みの場合は従来の検索先が優先されます。新しいライブラリを検索するときは `--index` を付けてください。既定の保存先は `~/.local/share/vcut/indexes` です。パス、タグ、画像の特徴量が含まれるため、公開しないでください。
+
+## Codex で使う
+
+`vcut update --only skill --apply` で付属のスキルだけを導入できます。剪映にも接続する場合は `vcut install --skill --codex` を実行し、新しい会話で依頼します。
+
+> $vcut で trip から「逆光」タグの付いた 4 秒以内の動画を 3 本探して。パスと長さだけ教えて。
+
+ローカル検索で見つからなくても自動でクラウドに問い合わせることはありません。Quark、剪映、LibTV などの外部サービスを選ぶと、データ送信や料金が発生する場合があります。現在、コマンドのヘルプと一部のエラー表示は中国語です。
+
+[索引の仕様](docs/local-index.md) · [外部連携](docs/integrations.md) · [開発に参加する](CONTRIBUTING.md) · [変更履歴](CHANGELOG.md)
