@@ -8,9 +8,30 @@
 
 **オフライン検索** · **Go 製の単一バイナリ** · **JSON 出力** · **[MIT](LICENSE)**
 
+[インストール](#ソースからビルド) · [編集を試す](#まずは-2-秒の動画を作ってみる) · [Codex で使う](#codex-で使う) · [アニメ編集スキル](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ja.md)
+
+## 画質の比較
+
+**60 fps なのに振り向きがぎこちないのはなぜ？** 4分の1の速度で、目線と前髪の動きに注目してください。左は元映像から直接フレームを選んだため、同じ絵が続きます。右は余分な重複を取り除いて動きを補間し、元のビートに合わせてフレームを選んでからアップスケールした映像です。
+
+![振り向く動きの比較。左が処理前、右が処理後。ともに4分の1の速度](docs/showcase/turn.webp)
+
+[完成作のプレビューと確認の流れ](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ja.md#確認の流れ)もご覧ください。フィルターと色調補正を反映したラフカットを確認してから、採用したショットを仕上げます。
+
+<details>
+<summary><b>目元と毛先を拡大</b> · 4K の映像に寄っても線を鮮明に保つには？</summary>
+
+同じフレームを比較しています。左は補間後にそのまま切り出した画像です。右は採用した26フレームだけを Topaz Proteus v4 で 8K に拡大し、同じ構図で切り出しました。2倍の拡大には Topaz 付属の FFmpeg を使っています。VCut の現行 UHD プリセットの出力は最大 4K です。
+
+![補間のみの目元と、補間後にアップスケールした目元の比較](docs/showcase/detail.webp)
+
+</details>
+
+*無音プレビューは非商用の展示のみ許諾されており、MIT ライセンスの対象外です。SVFI と Topaz は別途インストールが必要です。*
+
 ## ソースからビルド
 
-Git と Go 1.25 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.md#安装-vcut) · [編集用 Skill](https://github.com/siyuan-liu31/manjian-skill)
+Git と Go 1.25 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.md#安装-vcut) · [編集用 Skill](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ja.md)
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git

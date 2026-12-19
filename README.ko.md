@@ -8,9 +8,30 @@
 
 **오프라인 검색** · **Go 실행 파일 하나** · **JSON 출력** · **[MIT](LICENSE)**
 
+[설치](#소스에서-빌드) · [편집 예제](#2초짜리-영상부터-만들어-보기) · [Codex에서 사용](#codex로-사용하기) · [애니메이션 편집 스킬](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ko.md)
+
+## 화질 비교
+
+**60 fps인데도 돌아보는 동작이 끊겨 보이는 이유는 뭘까요?** 4분의 1 속도로 눈동자와 앞머리의 움직임을 비교해 보세요. 왼쪽은 원본에서 바로 프레임을 골라 같은 그림이 반복됩니다. 오른쪽은 불필요한 중복을 제거하고 동작을 보간한 다음 원래 박자에 맞춰 프레임을 골라 업스케일한 결과입니다.
+
+![돌아보는 동작의 4분의 1 속도 비교. 왼쪽은 처리 전, 오른쪽은 처리 후](docs/showcase/turn.webp)
+
+[완성본 미리보기와 검토 과정](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ko.md#검토-과정)도 살펴보세요. 필터와 색보정을 적용한 가편집본을 확인한 뒤 선택한 장면을 다듬습니다.
+
+<details>
+<summary><b>눈매와 머리카락 확대 비교</b> · 4K 영상을 확대해도 선을 또렷하게 유지하려면?</summary>
+
+같은 프레임을 비교했습니다. 왼쪽은 보간 직후 화면을 잘라낸 결과입니다. 오른쪽은 선택한 26프레임만 Topaz Proteus v4로 8K까지 확대한 뒤 같은 구도로 잘라냈습니다. 이 예시에서는 Topaz에 포함된 FFmpeg로 2배 업스케일했습니다. VCut의 현재 UHD 프리셋은 최대 4K까지 출력합니다.
+
+![보간만 한 눈매와 보간 후 업스케일한 눈매 비교](docs/showcase/detail.webp)
+
+</details>
+
+*무음 미리보기는 비상업적 전시 용도로만 허가되었으며 MIT 라이선스 적용 대상에서 제외됩니다. SVFI와 Topaz는 별도로 설치해야 합니다.*
+
 ## 소스에서 빌드
 
-Git과 Go 1.25 이상이 필요합니다. 다음 명령은 macOS와 Linux용입니다. Windows에서는 `go build -trimpath -o vcut.exe .`로 빌드하고 `.\vcut.exe version`으로 확인하세요. [설치 안내](README.md#安装-vcut) · [편집 Skill](https://github.com/siyuan-liu31/manjian-skill)
+Git과 Go 1.25 이상이 필요합니다. 다음 명령은 macOS와 Linux용입니다. Windows에서는 `go build -trimpath -o vcut.exe .`로 빌드하고 `.\vcut.exe version`으로 확인하세요. [설치 안내](README.md#安装-vcut) · [편집 Skill](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.ko.md)
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git

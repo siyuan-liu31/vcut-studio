@@ -8,9 +8,30 @@ Search footage where it lives. Narrow the list by folder, filename or tag, match
 
 **Offline search** · **One Go binary** · **JSON output** · **[MIT](LICENSE)**
 
+[Install VCut](#build-from-source) · [Try an edit](#try-a-two-second-edit) · [Use with Codex](#with-codex) · [Jianying Anime Edit](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.en.md)
+
+## Before and after
+
+**Why can a turn look choppy at 60 fps?** Watch the eyes and bangs at quarter speed. The cut on the left uses frames sampled directly from the source, including repeated drawings. On the right, we removed redundant frames, interpolated the motion, selected frames to match the original beat, and upscaled the result.
+
+![Quarter-speed comparison of a head turn, before on the left and after on the right](docs/showcase/turn.webp)
+
+[See the finished edit and review workflow](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.en.md#review-workflow). Review the rough cut with filters and grading before refining the selected source shots.
+
+<details>
+<summary><b>Zoom in on the eyes and hair</b> · Keeping lines clear when cropping a 4K shot</summary>
+
+Both images show the same frame. On the left, we cropped the interpolated footage directly. On the right, we first upscaled the 26 selected frames to 8K with Topaz Proteus v4, then applied the same framing. This 2× pass used the FFmpeg build bundled with Topaz. VCut’s current UHD preset outputs up to 4K.
+
+![Eye detail after interpolation alone and after interpolation plus upscaling](docs/showcase/detail.webp)
+
+</details>
+
+*These silent previews are authorized for noncommercial display only and are excluded from the MIT License. SVFI and Topaz are separate installations.*
+
 ## Build from source
 
-Install Git and Go 1.25+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](README.md#安装-vcut) for PATH setup and [Jianying Anime Edit](https://github.com/siyuan-liu31/manjian-skill) for the editing workflow.
+Install Git and Go 1.25+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](README.md#安装-vcut) for PATH setup and [Jianying Anime Edit](https://github.com/siyuan-liu31/manjian-skill/blob/main/README.en.md) for the editing workflow.
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git
