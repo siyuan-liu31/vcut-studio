@@ -21,3 +21,7 @@ enhance.go 实现 upscale、interpolate 和 enhance。默认预检，--run 才�
 ## 公开源码和工作流
 
 内置 Skill 与 CLI 一起构建。按 README 的安装步骤核对 `vcut version` 和 `vcut update --only skill --apply`。剪辑审核流程见 [AnimeFlow 漫剪 Skill](https://github.com/siyuan-liu31/animeflow)。CLI 组合命令的顺序没有改变，先补帧的工作流分开运行两条命令。仅 docs/showcase 中经授权的静音 README 示范用于非商用展示。禁止把用户媒体库、凭据和本地配置加入版本库。
+
+## 0.4.1 安全修订
+
+go.mod 指定 Go 1.27.5 或更高版本，x/sys 升至 v0.44.0。发布时在干净目录构建并用 `go version -m` 核实每个目标的工具链，执行源码及各平台二进制的 govulncheck，核对实际下载的压缩包与 SHA256SUMS。可选剪映连接器仍锁定在原版本，基础离线功能和索引格式不变。

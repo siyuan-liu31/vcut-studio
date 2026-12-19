@@ -2,7 +2,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[下载 VCut v0.4.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.0)** · macOS / Windows / Linux
+**[下载 VCut v0.4.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux
+
+**安全更新**　请将 v0.4.0 升级至 v0.4.1。核对下载包的 SHA-256 后替换可执行文件，运行 `vcut version` 确认。无需重建索引。
 
 按系统和处理器选择压缩包，核对 SHA256SUMS 后解压。程序未经开发者签名。使用预编译包无需安装 Go。
 
@@ -31,7 +33,7 @@
 
 ## 安装 VCut
 
-从源码构建时请准备 Git 和 [Go 1.25 或更新版本](https://go.dev/dl/)。以下命令从源码构建，基础检索无需剪映、Python 或账号。已经有同名程序时，请先检查安装位置并保留旧版本。
+从源码构建时请准备 Git 和 [Go 1.27.5 或更新版本](https://go.dev/dl/)。以下命令从源码构建，基础检索无需剪映、Python 或账号。已经有同名程序时，请先检查安装位置并保留旧版本。
 
 **macOS / Linux** 可在终端运行
 

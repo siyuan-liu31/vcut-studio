@@ -4,7 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.4.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.0)** · macOS / Windows / Linux
+**[VCut v0.4.1 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux
+
+**보안 업데이트**　v0.4.0에서 v0.4.1로 업데이트하세요. 압축 파일의 SHA-256을 확인한 후 실행 파일을 교체하고 `vcut version`으로 확인하세요. 기존 색인을 그대로 사용할 수 있습니다.
 
 운영체제와 CPU에 맞는 파일을 선택하고 SHA256SUMS로 검증한 뒤 압축을 푸세요. 실행 파일은 서명되지 않았습니다. 빌드된 패키지를 사용하면 Go를 설치할 필요가 없습니다.
 
@@ -35,7 +37,7 @@
 
 ## 소스에서 빌드
 
-Git과 Go 1.25 이상이 필요합니다. 다음 명령은 macOS와 Linux용입니다. Windows에서는 `go build -trimpath -o vcut.exe .`로 빌드하고 `.\vcut.exe version`으로 확인하세요. [설치 안내](README.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
+Git과 Go 1.27.5 이상이 필요합니다. 다음 명령은 macOS와 Linux용입니다. Windows에서는 `go build -trimpath -o vcut.exe .`로 빌드하고 `.\vcut.exe version`으로 확인하세요. [설치 안내](README.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git
@@ -62,7 +64,7 @@ python3 examples/demo.py --bin ./vcut
 
 ## 내 영상으로 시작하기
 
-macOS와 Linux는 ARM64 및 x64, Windows는 x64용 실행 파일을 제공합니다. 실행 파일을 PATH에 등록된 폴더에 넣으세요. 소스에서 빌드하려면 Go 1.25 이상으로 프로젝트 루트에서 `go build -trimpath -o vcut .`을 실행하세요. Windows의 출력 이름은 `vcut.exe`입니다. 실행 파일은 서명되지 않았으니 배포처와 SHA256SUMS를 확인하세요.
+macOS와 Linux는 ARM64 및 x64, Windows는 x64용 실행 파일을 제공합니다. 실행 파일을 PATH에 등록된 폴더에 넣으세요. 소스에서 빌드하려면 Go 1.27.5 이상으로 프로젝트 루트에서 `go build -trimpath -o vcut .`을 실행하세요. Windows의 출력 이름은 `vcut.exe`입니다. 실행 파일은 서명되지 않았으니 배포처와 SHA256SUMS를 확인하세요.
 
 **1. 영상 폴더를 고릅니다.** 기본 검색에는 vcut만 필요합니다. `./Footage`를 내 폴더로 바꾸세요. 파일 이름이 숫자뿐이어도 상위 폴더 이름이 ‘바닷가’라면 검색할 수 있습니다.
 

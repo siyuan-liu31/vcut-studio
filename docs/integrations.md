@@ -107,6 +107,6 @@ vcut enhance input.mp4 output.mp4 --topaz-preset ./uhd.json --svfi-preset ./rife
 
 ## 从源码构建
 
-Go 1.25+。在源码目录运行 `go test ./...` 和 `go build -trimpath -o vcut .`，Windows 输出名用 vcut.exe。运行 `./build.sh` 交叉编译五个目标，`python3 package.py` 打包。测试使用模拟回执，不触发真实生成。
+Go 1.27.5+。在源码目录运行 `go test ./...` 和 `go build -trimpath -o vcut .`，Windows 输出名用 vcut.exe。运行 `./build.sh` 交叉编译五个目标，`python3 package.py` 打包。测试使用模拟回执，不触发真实生成。
 
 封装代码使用 MIT 许可。Go 依赖许可见 THIRD_PARTY_NOTICES.txt。外部工具由使用者按需从各自渠道安装并遵守对应条款，未随源码或二进制分发。参考[剪映官方说明](https://jianying.com/jianying-pc-mcp.md)和 [cutcli 文档](https://docs.cutcli.com/zh/)。

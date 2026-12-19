@@ -1,6 +1,6 @@
 # Contributing · 参与开发
 
-Start with Go 1.25 or newer. A local checkout is enough for development. No service login, personal footage or API key is needed to run the tests.
+Start with Go 1.27.5 or newer. A local checkout is enough for development. No service login, personal footage or API key is needed to run the tests.
 
 ```sh
 go mod verify

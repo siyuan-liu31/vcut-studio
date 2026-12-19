@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.1 · 2026-12-19 · Security update
+
+- Rebuilt all five binaries with Go 1.27.5 and updated `golang.org/x/sys` to v0.44.0. Upgrade from v0.4.0 by replacing the executable. Index formats and CLI commands are unchanged.
+- 修补旧版 Go 标准库的已知问题，涉及 [JSON 解析](https://pkg.go.dev/vuln/GO-2026-7038)、[HTTPS 代理](https://pkg.go.dev/vuln/GO-2026-7049) 等。同步升级含 [Windows 安全公告](https://pkg.go.dev/vuln/GO-2026-5024) 的间接依赖。扫描命中不等于已确认可通过 VCut 触发。
+- 源码构建最低版本调整为 Go 1.27.5。预编译包无需安装 Go。
+
 ## v0.4.0 · 2026-12-19 · GitHub Release
 
 - 发布 macOS 和 Linux 的 ARM64、x64 版本及 Windows x64 版本，附 SHA256SUMS。预编译程序包含 VCut Skill，可离线建立本地索引。

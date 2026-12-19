@@ -4,7 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[Download VCut v0.4.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.0)** · macOS / Windows / Linux
+**[Download VCut v0.4.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux
+
+**Security update** — Upgrade from v0.4.0 to v0.4.1. Check the archive’s SHA-256, replace the executable, and run `vcut version`. Existing indexes are compatible.
 
 Choose your OS and CPU, verify the archive against SHA256SUMS, then extract it. The binaries are unsigned. No Go installation is needed for prebuilt packages.
 
@@ -35,7 +37,7 @@ Both images show the same frame. On the left, we cropped the interpolated footag
 
 ## Build from source
 
-Install Git and Go 1.25+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](README.md#安装-vcut) for PATH setup and [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md) for the editing workflow.
+Install Git and Go 1.27.5+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](README.md#安装-vcut) for PATH setup and [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md) for the editing workflow.
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git
@@ -62,7 +64,7 @@ The demo creates two silent test clips in a temporary library, tags a pick, find
 
 ## Bring your own footage
 
-Put the binary on your PATH. Builds target macOS and Linux on ARM64 and x64, plus Windows x64. To build from source with Go 1.25+, run `go build -trimpath -o vcut .` from the project root. Use `vcut.exe` on Windows. Binaries are unsigned. Verify the archive against SHA256SUMS.
+Put the binary on your PATH. Builds target macOS and Linux on ARM64 and x64, plus Windows x64. To build from source with Go 1.27.5+, run `go build -trimpath -o vcut .` from the project root. Use `vcut.exe` on Windows. Binaries are unsigned. Verify the archive against SHA256SUMS.
 
 **1. Pick a folder.** Basic indexing needs only the binary. Replace `./Footage` with your directory. A parent folder named coast makes even numbered clips searchable.
 

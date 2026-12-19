@@ -4,7 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.4.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.0)** · macOS / Windows / Linux
+**[VCut v0.4.1 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux
+
+**セキュリティ更新**　v0.4.0 から v0.4.1 へ更新してください。アーカイブの SHA-256 を確認して実行ファイルを置き換え、`vcut version` で確認します。索引の再作成は不要です。
 
 OS と CPU に合うファイルを選び、SHA256SUMS で検証してから展開します。バイナリは未署名です。ビルド済みのパッケージを使う場合、Go は不要です。
 
@@ -35,7 +37,7 @@ OS と CPU に合うファイルを選び、SHA256SUMS で検証してから展�
 
 ## ソースからビルド
 
-Git と Go 1.25 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
+Git と Go 1.27.5 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git
@@ -62,7 +64,7 @@ python3 examples/demo.py --bin ./vcut
 
 ## 自分の素材で試す
 
-macOS と Linux は ARM64・x64、Windows は x64 向けです。実行ファイルを PATH の通った場所に置いてください。ソースからビルドする場合は Go 1.25 以上で `go build -trimpath -o vcut .` を実行します。Windows の出力名は `vcut.exe` です。バイナリは未署名のため、配布元と SHA256SUMS を確認してください。
+macOS と Linux は ARM64・x64、Windows は x64 向けです。実行ファイルを PATH の通った場所に置いてください。ソースからビルドする場合は Go 1.27.5 以上で `go build -trimpath -o vcut .` を実行します。Windows の出力名は `vcut.exe` です。バイナリは未署名のため、配布元と SHA256SUMS を確認してください。
 
 **1. 素材フォルダーを選ぶ。** 基本検索は vcut 単体で使えます。`./Footage` を自分のフォルダーに置き換えてください。「海辺」フォルダーにある連番ファイルも検索できます。
 
