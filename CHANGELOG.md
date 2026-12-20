@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 新增动漫画质评测，提供原片、2 倍和 4K 的同步预览、三段静音视频及 18 次计时记录。
+
 - The editing Skill keeps revisions on separate timelines within one project and skips extra media bin imports and checks by default.
 
 ## v0.4.1 · 2026-12-19 · Security update

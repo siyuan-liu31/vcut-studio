@@ -2,17 +2,25 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[下载 VCut v0.4.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux
+**用一张截图找回原片，剪出想要的几秒。** VCut 在本地索引视频，支持按画面、文件名、目录和标签找镜头。原片留在原位。
 
-**安全更新**　请将 v0.4.0 升级至 v0.4.1。核对下载包的 SHA-256 后替换可执行文件，运行 `vcut version` 确认。无需重建索引。
+**[下载 VCut v0.4.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
 
-按系统和处理器选择压缩包，核对 SHA256SUMS 后解压。程序未经开发者签名。使用预编译包无需安装 Go。
-
-**用一张截图找回镜头，把需要的几秒剪出来。** 用文件名、目录和标签搜索硬盘里的视频，给自己的素材建一个离线索引。原片留在原位。
-
-[安装 VCut](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
+**安全更新**　v0.4.0 用户请升级到 v0.4.1。核对 SHA-256 后替换程序，运行 `vcut version` 确认。无需重建索引。
 
 ## 画质对比
+
+**看眼角的碎发，再看转身时掠过肩膀的发梢。** 从左到右是输入、2 倍和 4K。三栏同步慢放，点击动图查看大图和耗时。
+
+[![3D 对话与 2D 转身交替慢放，同一处局部在输入、2 倍与 4K 下的变化](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/compare.webp)](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k)
+
+**▶ 静音视频**　[3D 对话 · 眼线与发丝](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/dialogue-3d.mp4)　·　[2D 转身 · 8 帧到 60 帧](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/turn-2d.mp4)　·　[2D 交手 · 遮挡与重影](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/action-2d.mp4)
+
+**4K 多花多久？** 这 1 秒 3D 对话，2 倍用了 **4.22 秒**，4K 用了 **10.56 秒**。三组镜头里，从原片到 2 倍的变化最明显。想判断 4K 是否值得，建议放大看线条，再慢放看动作。
+
+[查看完整评测与 18 次计时 →](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k)　先用 RIFE 4.26 补帧，再用 AnimeVideo V3 超分。3D 混合 70%，2D 用 100%。这是独立模型实测，v0.4.1 下载包未集成这套流程。预览经过缩放，图片与视频不在代码的 MIT 许可范围内。
+
+### 更多对照 · SVFI 与 Topaz
 
 **同样是 60 帧，回头为什么会卡？** 左边是直接从 60 fps 素材取帧的旧版，人物动作有停顿。右边先去重、补帧，再按原卡点选帧和超分。留意眼睛转向和刘海的移动。
 
@@ -29,9 +37,11 @@
 
 </details>
 
-*以上是配合 SVFI 和 Topaz 制作的静音预览，仅获授权用于非商用展示，不在代码的 MIT 授权范围内。外部软件需另行安装。*
+*本节是配合 SVFI 和 Topaz 制作的静音预览，仅获授权用于非商用展示，不在代码的 MIT 授权范围内。外部软件需另行安装。*
 
 ## 安装 VCut
+
+按系统和处理器选择压缩包，核对 SHA256SUMS 后解压。程序未经开发者签名。使用预编译包无需安装 Go。
 
 从源码构建时请准备 Git 和 [Go 1.27.5 或更新版本](https://go.dev/dl/)。以下命令从源码构建，基础检索无需剪映、Python 或账号。已经有同名程序时，请先检查安装位置并保留旧版本。
 
