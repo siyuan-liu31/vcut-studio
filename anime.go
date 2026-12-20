@@ -19,6 +19,8 @@ import (
 var animeWorker string
 
 type animeConfig struct {
+	Curve                                              string `json:",omitempty"`
+	positions                                          []float64
 	Operation                                          string
 	Style                                              string
 	Strength                                           int
@@ -83,6 +85,9 @@ func (c animeConfig) dependencies() string {
 var animeRate = regexp.MustCompile(`^[0-9]+([.][0-9]+|/[1-9][0-9]*)?$`)
 
 func planAnime(op, style, strength, fps string, src clipStats) (animeConfig, error) {
+	return planAnimeWithTiming(op, style, strength, fps, src, retimeOptions{}, "")
+}
+func planAnimeWithTiming(op, style, strength, fps string, src clipStats, o retimeOptions, input string) (animeConfig, error) {
 	c := animeConfig{Operation: op, Style: style, Strength: 70, Width: src.Width, Height: src.Height}
 	if !contains("2d 3d unknown", style) {
 		return c, fmt.Errorf("--style 需要 2d、3d 或 unknown")
@@ -115,15 +120,28 @@ func planAnime(op, style, strength, fps string, src clipStats) (animeConfig, err
 		return c, fmt.Errorf("--fps 需要十进制帧率或正整数分数")
 	}
 	target := rate(fps)
-	if math.IsNaN(target) || math.IsInf(target, 0) || target <= 0 || target > 240 || target+0.000001 < src.FPS {
-		return c, fmt.Errorf("目标帧率需不低于源帧率且不超过 240 fps")
+	if math.IsNaN(target) || math.IsInf(target, 0) || target <= 0 || target > 240 {
+		return c, fmt.Errorf("目标帧率需要大于 0 且不超过 240 fps")
+	}
+	if !o.active() && target+0.000001 < src.FPS {
+		return c, fmt.Errorf("未变速时目标帧率不能低于源帧率")
 	}
 	c.FPS = fps
 	c.Frames = int(math.Round(src.Seconds * target))
+	if o.active() {
+		if op != "interpolate" && op != "enhance" {
+			return c, fmt.Errorf("变速仅支持 interpolate 或 enhance")
+		}
+		mode, times, e := o.positions(input, src, target)
+		if e != nil {
+			return c, e
+		}
+		c.Curve, c.positions, c.Frames = mode, times, len(times)
+	}
 	if c.Frames < 1 {
 		return c, fmt.Errorf("选段过短")
 	}
-	if target > src.FPS+0.000001 && op != "upscale" && op != "resize" {
+	if o.active() || target > src.FPS+0.000001 && op != "upscale" && op != "resize" {
 		c.Stages = append(c.Stages, "RIFE 4.26")
 	} else if op == "interpolate" {
 		return c, fmt.Errorf("仅补帧时目标帧率必须高于输入")
@@ -153,6 +171,20 @@ func planAnime(op, style, strength, fps string, src clipStats) (animeConfig, err
 
 func runAnime(c animeConfig, info clipStats, input, dest string, run, keep bool) int {
 	report := M{"operation": c.Operation, "engine": "anime", "plan": c, "input": info, "output": dest, "silent": true, "sent": false}
+	var sidecar string
+	if c.Curve != "" {
+		sidecar = dest + ".curve.csv"
+		if _, err := os.Lstat(sidecar); !os.IsNotExist(err) {
+			return problem(2, "E_EXISTS", fmt.Errorf("逐帧映射表已存在或不可访问，未覆盖"))
+		}
+		report["curveFile"] = sidecar
+		report["outputSeconds"] = float64(c.Frames) / rate(c.FPS)
+		report["sourceFirst"] = c.positions[0]
+		report["sourceLast"] = c.positions[c.Frames-1]
+		if c.Curve == "linear" && c.Frames > 1 {
+			report["speed"] = c.positions[1] * rate(c.FPS)
+		}
+	}
 	if !run {
 		report["state"] = "dry_run"
 		return emit(report, 0)
@@ -164,6 +196,12 @@ func runAnime(c animeConfig, info clipStats, input, dest string, run, keep bool)
 	fail := func(code int, name string, err error) int {
 		report["work"], report["message"], report["code"] = work, err.Error(), name
 		return emit(report, code)
+	}
+	mapPath := filepath.Join(work, "curve.csv")
+	if sidecar != "" {
+		if err = writeTimeMap(mapPath, c.positions); err != nil {
+			return fail(6, "E_FILE", err)
+		}
 	}
 	data, err := json.Marshal(c)
 	if err != nil {
@@ -183,12 +221,31 @@ func runAnime(c animeConfig, info clipStats, input, dest string, run, keep bool)
 	report["metrics"] = stats
 	result, err := videoStats(path)
 	if err == nil {
-		err = result.verify(c.Width, c.Height, rate(c.FPS), info.Seconds)
+		duration := info.Seconds
+		if sidecar != "" {
+			duration = float64(c.Frames) / rate(c.FPS)
+		}
+		err = result.verify(c.Width, c.Height, rate(c.FPS), duration)
+		if err == nil && sidecar != "" && math.Abs(result.Seconds-duration) > 0.000002 {
+			err = fmt.Errorf("变速成片时长与帧数不符，实测 %.9f，预期 %.9f", result.Seconds, duration)
+		}
 	}
 	if err != nil {
 		return fail(6, "E_FILE", err)
 	}
+	if sidecar != "" {
+		if err = os.Link(mapPath, sidecar); err != nil {
+			return fail(6, "E_FILE", err)
+		}
+	}
 	if err = os.Link(path, dest); err != nil {
+		if sidecar != "" {
+			a, ea := os.Lstat(sidecar)
+			b, eb := os.Lstat(mapPath)
+			if ea == nil && eb == nil && os.SameFile(a, b) {
+				os.Remove(sidecar)
+			}
+		}
 		return fail(6, "E_FILE", err)
 	}
 	report["result"] = result

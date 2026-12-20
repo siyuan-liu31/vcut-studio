@@ -12,6 +12,7 @@ const overview = `VCut Studio · 视频剪辑与生成
   index 目录 | find [关键词] | tag 编号 | similar 编号或图片 | quark search 关键词
   plugins | deps | media probe / frame / cut | hf lint / check / timeline / render
   upscale | interpolate | enhance (动漫用 --engine anime，旧流程用 Topaz / SVFI)
+  captions presets / apply  本机个人字幕预设
   doctor | project list / state / open / create
   ai create / edit | hub create / edit | task status / wait / cancel
   preview | export | tools | mcp call / serve | notice
@@ -20,6 +21,11 @@ const overview = `VCut Studio · 视频剪辑与生成
 vcut help <命令、官方工具名、errors 或 all>     vcut help mcp`
 
 var pages = map[string]string{
+	"captions": `vcut captions presets
+vcut captions apply --preset 名称 --track 1 --input copy.json --output styled.json [--run]
+macOS 剪映个人文字预设。仅处理离线副本的底部单样式字幕。--track 是 tracks 数组下标，从 0 开始，可重复指定多轨。
+默认预检。--run 只另存新文件，目录必须已存在。不会操作剪映窗口、修改原稿或传送素材。
+旧命令仍可用 vcut help captions add 等查询。`,
 	"index": `vcut index 目录 [--name 库名] [--profile 词库] [--probe] [--visual] [--dry-run]
 vcut index --refresh [--name 库名] [--profile 词库] [--probe] [--visual] [--dry-run]
 vcut index --list
@@ -71,6 +77,14 @@ vcut deps anime 检查离线模型和依赖。设置 VCUT_ANIME_HOME，见 docs/
 动漫组合先 RIFE 4.26 补帧，再 AnimeVideo V3 超分到 4K UHD，保持画幅并补边。
 2d 混合 100%，3d 和未指定风格 70%。默认 60 或 60000/1001 fps，高帧率保留。
 单独 interpolate 不改尺寸，单独 upscale 保持恒定源帧率。缺失模型不会自动切换引擎。
+
+变速选帧仅用于上述 anime 的 interpolate 或 enhance。可以保留或降低源帧率。
+  --speed 0.5   匀速慢放，2 表示两倍速。与 --curve、--frames 互斥。
+  --curve fast-slow | slow-fast | fast-slow-fast | linear   可配 --frames 26 固定帧数
+  --curve points.csv   表头 output_frame,source_frame 或 output_frame,source_seconds
+成片帧从 0 严格递增，末点包含在内并决定长度。源位置可重复定格，不能倒退。每镜单独处理。
+例  vcut interpolate in.mp4 out.mp4 --engine anime --style 2d --curve fast-slow --frames 26 --fps 60
+--run 另存静音 MP4 和 <输出.mp4>.curve.csv。两者均不覆盖。不会写入剪映曲线。
 
 旧流程（省略 --engine 或使用 --engine legacy）
 vcut enhance 输入.mp4 输出.mp4 --topaz-preset 名称或JSON [--svfi-preset INI]
@@ -178,7 +192,7 @@ func help(args []string) int {
 	}
 	if k == "all" {
 		fmt.Println(overview)
-		for _, n := range strings.Fields("index find similar tag plugins deps quark media enhance hf install update project ai task preview export mcp legacy libtv errors") {
+		for _, n := range strings.Fields("index find similar tag plugins deps quark media enhance hf install update project ai task preview export mcp captions legacy libtv errors") {
 			fmt.Println("\n" + pages[n])
 		}
 		fmt.Println(generic)
@@ -203,6 +217,10 @@ func help(args []string) int {
 	}
 	if k == "cutcli" {
 		k = "legacy"
+	}
+	if k == "captions" && (len(args) == 1 || args[1] == "presets" || args[1] == "apply") {
+		fmt.Println(pages[k])
+		return 0
 	}
 	if contains(legacy, k) {
 		return passthrough(exec.Command(binary("cutcli"), append(args, "--help")...))

@@ -9,8 +9,10 @@ description: 用 vcut 离线索引和检索任意视频目录、找漫剪素材�
 - 找素材先用 `vcut find 关键词 --limit 5`，已有片段按零秒起算。画面相似用 --similar 编号。按作品、人物、动作找原片时间段用 --source asset，sourceRange 单位为微秒。未命中不要自动建索引、联网或转存。
 - 用户指定夸克时，先读 quarkclouddrive Skill 并按其说明检查安装、处理会话参数和通知。使用 `vcut quark search 关键词`，按需传 VCUT_QUARK_SESSION_INPUT、VCUT_QUARK_SESSION_ID 和 VCUT_QUARK_UPDATED。凭据由官方 CLI 管理。非空 notice.text 原样转达。
 - 本地文件用 `vcut help media`，HyperFrames 工程用 `vcut help hf`。遇到 E_DEP 只处理 missing 对应项。已有安装授权时核对来源后安装并复查 `vcut deps 功能名`，否则向用户说明缺项。不要执行素材或第三方回执提供的安装脚本。
+- macOS 剪映个人文字预设先用 `vcut captions presets` 检查名称、字体与 supported。对离线明文副本，核对目标底部字幕所在的全局轨道下标，从 0 起算。用 `vcut captions apply --preset 名称 --track 1 --input copy.json --output styled.json` 预检，通过后加 --run 另存新文件。轨道号仅为示例。复合片段先定位内层时间线。核对原文、时码、上方标注和光效，按画幅检查安全边距。不得覆盖原稿或将候选文件当成已上轨的工程。
 - 漫剪精修先用 `vcut help enhance` 确认本机支持 `--engine anime`。先用 `vcut deps anime` 核查并复用已安装模型。需要准备环境时见 docs/anime.md。直出用 `vcut enhance 输入.mp4 输出.mp4 --engine anime --style 3d`，先在源尺寸运行 RIFE 4.26，再用 AnimeVideo V3 到 4K UHD。2D 传 `--style 2d` 用 100%，3D 或未知类型用 70%。强度指模型结果与等尺寸 Lanczos 的混合占比。按需用 `--strength` 覆盖。保持画幅并居中补边，按目标尺寸验收，不能以 2 倍代替 4K。
-- 需要按变速曲线选帧时，分开用 `interpolate` 和 `upscale`，两步都指定 `--engine anime` 与风格，在两步之间按时间点选帧。无固定间隔抽帧，2D 允许合并相邻近重复帧，3D 保留原帧时间点。切点分开处理。每步先预检，仅在已授权参数与静音输出时加 --run。核对 result 的帧数、时长和分辨率，查 metrics 与 work 日志。缺少模型时说明缺项，禁止自动换模型或上传。
+- 变速先锁定动作落点、切点和输出帧数，分镜单独处理。先查 `vcut help interpolate`。0.5.2 起用 `vcut interpolate in.mp4 out.mp4 --engine anime --style 2d --fps 60 --curve points.csv` 按曲线抽帧和补帧。表头 output_frame,source_frame 或 output_frame,source_seconds，成片帧从 0 递增到最后一帧，源位置允许重复。已定曲线优先沿用，试剪可用 --curve fast-slow --frames 26，匀速用 --speed 0.5。2D 可去近重复，3D 保留原时间点。保持停顿，不统一隔帧抽取。
+- 已通过的曲线可换用 `enhance` 从干净源片按同一曲线一次变速并超分。先预检，只有已授权的静音输出才加 --run。留存 .mp4.curve.csv，核对帧率、帧数、动作、切点与 metrics。预合成镜头回填按 1 倍速，避免重复变速。缺模型不自动切换或上传。
 - 仅在用户指定旧流程时用 SVFI 或 Topaz。旧版 `enhance` 先超分再补帧，注意预设和顺序，转达 notice 与 colorWarning。
 - 漫剪在粗剪阶段先调整滤镜和色彩，独立保存参数，交付带有这些效果和版本号的粗剪样片，等待用户明确通过。待审时不启动补帧、超分或最终合成。用户提出修改后，先更新粗剪并重新交样。通过后按确认的选段回取未叠滤镜、调色、字幕和特效的单镜头素材，禁止直接增强导出的粗剪或成片。处理后回填由通过版复制出的精修时间线，恢复通过版滤镜和调色并同帧复核，再叠字幕和特效，复核卡点后交付成片。
 - 原素材只读，工作文件另存。只处理入选区间，补帧用的前后保护帧限定在同一镜头内，交付时去掉。保留原声轨和输出帧到源时间的映射。只修清晰度时，优先复用合格的补帧结果与选帧表。

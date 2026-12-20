@@ -111,16 +111,20 @@ func enhance(a []string) int {
 	style := f.String("style", "unknown", "")
 	strength := f.String("strength", "", "")
 	fps := f.String("fps", "", "")
+	var timing retimeOptions
+	f.StringVar(&timing.curve, "curve", "", "")
+	f.StringVar(&timing.frames, "frames", "", "")
+	f.StringVar(&timing.speed, "speed", "", "")
 	if e := f.Parse(a[3:]); e != nil || f.NArg() != 0 {
 		return problem(2, "E_USAGE", fmt.Errorf("见 vcut help enhance"))
 	}
 	wrongFlag := *engine != "legacy" && *engine != "anime"
 	f.Visit(func(v *flag.Flag) {
 		if *engine == "anime" {
-			if contains("svfi-preset topaz-preset", v.Name) || op == "upscale" && v.Name == "fps" || op == "interpolate" && v.Name == "strength" || v.Value.String() == "" {
+			if contains("svfi-preset topaz-preset", v.Name) || op == "upscale" && contains("fps speed curve frames", v.Name) || op == "interpolate" && v.Name == "strength" || v.Value.String() == "" {
 				wrongFlag = true
 			}
-		} else if contains("fps style strength", v.Name) {
+		} else if contains("fps style strength speed curve frames", v.Name) {
 			wrongFlag = true
 		}
 		if op == "upscale" && v.Name == "svfi-preset" || op == "interpolate" && v.Name == "topaz-preset" {
@@ -156,7 +160,7 @@ func enhance(a []string) int {
 		return problem(2, "E_USAGE", fmt.Errorf("当前版本为静音画质测试，含音轨输入需 --mute"))
 	}
 	if *engine == "anime" {
-		c, e := planAnime(op, *style, *strength, *fps, info)
+		c, e := planAnimeWithTiming(op, *style, *strength, *fps, info, timing, input)
 		if e != nil {
 			return problem(2, "E_USAGE", e)
 		}

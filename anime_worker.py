@@ -1,4 +1,5 @@
 """Isolated, offline worker. Only the network definition and weights live outside VCut."""
+import csv
 import hashlib
 import importlib.util
 import json
@@ -151,9 +152,23 @@ def render(home, cfg, source, path):
     if not vfi and (len(times) != cfg["Frames"] or
                     any(abs(i / float(rate) - t) > .002 for i, t in enumerate(times))):
         raise ValueError("Without interpolation, use a constant frame rate source")
-    device, interpolate, upscale = models(cfg, home, work)
+    positions = None
+    if cfg.get("Curve"):
+        with (work / "curve.csv").open(encoding="utf-8", newline="") as f:
+            positions = [float(row["source_seconds"]) for row in csv.DictReader(f)]
+        if (not vfi or len(positions) != cfg["Frames"]
+                or any(not math.isfinite(t) or t < 0 for t in positions)
+                or any(t > u for t, u in zip(positions, positions[1:]))):
+            raise ValueError("Invalid time map")
+    # Source-only sampling needs neither Torch startup nor a RIFE inference.
+    interpolate = None
+    device = "cpu"
+    if sr:
+        device, interpolate, upscale = models(cfg, home, work)
     metrics = dict(device=device, inputFrames=len(times), inserted=0, upscaled=0,
                    skippedDuplicates=0, sceneHolds=0, interpolationSeconds=0., upscaleSeconds=0.)
+    if positions is not None:
+        metrics.update(reusedFrames=0, sourceFramesKept=0, curve=cfg["Curve"])
     width, height = cfg["Width"], cfg["Height"]
     tw, th = cfg["ContentWidth"], cfg["ContentHeight"]
     dx, dy = (width-tw)//2, (height-th)//2
@@ -183,6 +198,9 @@ def render(home, cfg, source, path):
               "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709",
               "-c:v", "libx264", "-threads", "3", "-preset", "veryfast", "-crf", "16",
               "-g", "24", "-movflags", "+faststart", str(path)]
+    if positions is not None:
+        # Integer ticks per output frame prevent sub-millisecond edit-list truncation.
+        encode[-1:-1] = ["-movie_timescale", str(rate.numerator)]
     with sp.Popen(decode, stdout=sp.PIPE) as reader, sp.Popen(encode, stdin=sp.PIPE) as writer:
         def emit(frame):
             writer.stdin.write(memoryview(frame))
@@ -197,6 +215,9 @@ def render(home, cfg, source, path):
             # Only 2D opts into de-duplication. Bound interpolation across long holds.
             def thumb(img):
                 return cv.resize(img, (160, 90), interpolation=cv.INTER_AREA)
+            def source_time(i):
+                return positions[i] if positions is not None else i / float(rate)
+
             left = read()
             small = thumb(left)
             n, start = 0, 0.
@@ -212,21 +233,39 @@ def render(home, cfg, source, path):
                         continue
                     cut = diff.mean() > 55 and (diff > 30).mean() > .55
                     metrics["sceneHolds"] += int(cut)
-                begin = max(start, stop-.167) if cfg["Style"] == "2d" else start
+                begin = start
+                # Only cap motion across merged duplicates. Distant but adjacent
+                # source frames (e.g. 2 fps) still span the full time interval.
+                if (cfg["Style"] == "2d" and j < len(times)
+                        and times[j-1] > start and stop-start > .167):
+                    begin = times[j-1] if positions is not None else max(start, stop-.167)
                 held = None
-                while n < cfg["Frames"] and n / float(rate) < stop - 1e-6:
-                    pos = n / float(rate)
+                while n < cfg["Frames"] and source_time(n) < stop - 1e-6:
+                    pos = source_time(n)
                     if cut or j == len(times) or pos <= begin + 1e-6:
                         if held is None:
                             held = finish(left)
-                        emit(held)
+                            if positions is not None:
+                                metrics["sourceFramesKept"] += 1
+                        elif positions is not None:
+                            metrics["reusedFrames"] += 1
+                        output = held
                     else:
+                        if interpolate is None:
+                            metrics["device"], interpolate, _ = models(cfg, home, work)
                         now = time.perf_counter()
                         frame = interpolate(left, right, (pos-begin)/(stop-begin))
                         metrics["interpolationSeconds"] += time.perf_counter() - now
                         metrics["inserted"] += 1
-                        emit(finish(frame))
+                        output = finish(frame)
+                    emit(output)
                     n += 1
+                    # A freeze on an interpolated image must not trigger multiple passes.
+                    while positions is not None and n < cfg["Frames"] and positions[n] == pos:
+                        emit(output)
+                        metrics["reusedFrames"] += 1
+                        n += 1
+                    del output
                 if j < len(times):
                     start, left, small = stop, right, other
         writer.stdin.close()

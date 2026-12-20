@@ -6,6 +6,8 @@
 
 **[下载 VCut v0.5.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.0)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
 
+[源码版变速与逐帧取样](docs/anime.md#变速与逐帧取样) · [剪映字幕预设](docs/integrations.md#剪映个人字幕预设)　这两项需要从源码构建，当前 v0.5.0 安装包不包含。
+
 **v0.5.0 新增本地动漫引擎**　[安装模型与使用说明](docs/anime.md) · RIFE 4.26 补帧 → AnimeVideo V3 超分到 4K。模型另装，支持离线处理。
 
 ## 画质对比
@@ -160,7 +162,7 @@ vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
 
 从源码安装后运行 `vcut update --only skill --apply`，将内置的 `$vcut` Skill 安装到用户目录。新开 Codex 会话即可使用。若要连接剪映，请按[连接器说明](docs/integrations.md)准备剪映桌面版、Node.js 和 npm，另行执行 `vcut install --codex`。
 
-需要从参考片到成片的完整流程时，另装[AnimeFlow 漫剪 Skill](https://github.com/siyuan-liu31/animeflow#安装)。先审带滤镜和调色的粗剪，通过后再从干净镜头补帧、超分，最后回填调色并加字幕和特效。新流程使用 `vcut enhance --engine anime`。如需在两步之间按变速曲线选帧，请分开运行 `interpolate` 和 `upscale`，两步均指定 `--engine anime`。省略该选项时沿用原有 Topaz 与 SVFI 流程。
+需要从参考片到成片的完整流程时，另装[AnimeFlow 漫剪 Skill](https://github.com/siyuan-liu31/animeflow#安装)。先审带滤镜和调色的粗剪，通过后再从干净镜头补帧、超分，最后回填调色并加字幕和特效。新流程使用 `vcut enhance --engine anime`。在 v0.5.0 中如需按变速曲线选帧，请分开运行 `interpolate` 和 `upscale`，两步均指定 `--engine anime`。省略该选项时沿用原有 Topaz 与 SVFI 流程。
 
 下面的例子需要先用 `--probe` 或 `--visual` 获取片段时长。
 

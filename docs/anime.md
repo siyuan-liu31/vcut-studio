@@ -90,15 +90,44 @@ ffprobe -v error -show_entries stream=codec_type,width,height,avg_frame_rate,nb_
 
 - **执行与音频**　预检后追加 `--run`。仅输出静音 H.264 MP4。输入含音轨时，确认可以静音后在预检和执行两步都加 `--mute`。保留原声轨供剪辑时回填。目标文件必须尚不存在。
 - **强度**　2D 默认 100%，3D 和未指定类型默认 70%。70% 表示模型输出占 70%，同帧等尺寸 Lanczos 常规缩放占 30%。`--strength` 可设 0 到 100 的整数，0 跳过超分模型。强度不控制 RIFE。
-- **时间与镜头**　通常补到 60 fps，约 23.976 或 29.97 fps 的输入默认转为 60000/1001。高帧率素材默认保持原帧率。没有固定间隔抽帧。2D 模式会合并相邻近重复帧并保留时长。请把硬切分开处理，检查快速遮挡处的重影。需要变速选帧时，用最后两条命令分步处理，在中间按时间线选帧。
+- **时间与镜头**　通常补到 60 fps，约 23.976 或 29.97 fps 的输入默认转为 60000/1001。高帧率素材默认保持原帧率。没有固定间隔抽帧。2D 模式会合并相邻近重复帧并保留时长。请把硬切分开处理，检查快速遮挡处的重影。有变速曲线时按下节处理。
 - **尺寸**　横屏输出 3840 × 2160，竖屏输出 2160 × 3840。等比适配、居中补边。752 × 560 的有效画面为 2900 × 2160。模型原生放大 4 倍，仍不足时用 Lanczos 补到目标尺寸。达到目标尺寸时跳过超分模型。
 - **兼容性**　省略 `--engine anime` 将沿用旧引擎。旧的 `enhance` 先 Topaz 超分，再 SVFI 补帧。使用独立模型时，两条分步命令也都需传 `--engine anime`。
+
+## 变速与逐帧取样
+
+本节需要包含 `--curve` 的 0.5.2 源码版。v0.5.0 下载包不含变速选项。`--engine anime` 的 `interpolate` 和 `enhance` 都支持变速。先用 `vcut help interpolate` 确认当前版本。输入为同一镜头的干净片段，按时间线明确指定输出帧率。前两行分别预检半速和定长变速。后两行演示复用同一映射表，先准备下方的 points.csv 和至少 24 帧的 shot.mp4。预检不会生成文件，须先在第三行加 `--run` 生成静音预览及 CSV，确认预览后才能运行第四行预检。确认静音输出后再加 `--run` 渲染 4K。
+
+```sh
+vcut interpolate shot.mp4 slow.mp4 --engine anime --speed 0.5 --fps 60
+vcut interpolate shot.mp4 ramp.mp4 --engine anime --style 2d --curve fast-slow --frames 26 --fps 60
+vcut interpolate shot.mp4 preview.mp4 --engine anime --style 2d --curve points.csv --fps 60
+vcut enhance shot.mp4 final.mp4 --engine anime --style 2d --curve preview.mp4.curve.csv --fps 60
+```
+
+- `--speed` 是正倍率，2 为二倍速，0.5 为半速。时长按输出帧率取整。不能与其他变速参数混用。
+- `--frames` 单用时将整段等速调整到指定帧数。也可搭配 `--curve linear`、`fast-slow`、`slow-fast`、`fast-slow-fast`。后三种分别为先快后慢、先慢后快、两端快中间慢，对齐首尾实际源帧。不指定帧数时按原时长取整。
+- `--curve points.csv` 可按动作锁定落点。用 UTF-8 两列表格，第一列成片帧从 0 严格递增，末帧也输出，不再传 `--frames`。第二列用 `source_frame` 指定从 0 开始的源帧，可带小数，或用 `source_seconds` 指定相对第一帧的秒数，须小于片段时长。源位置只能前进或停留。单镜最多 250000 帧，输入表不超过 16 MiB。
+
+例如以下 points.csv 使用从 0 开始的帧号。成片帧号 8 至 11 均取源帧 12，末帧取源帧 23，合计输出 26 帧。
+
+```csv
+output_frame,source_frame
+0,0
+8,12
+11,12
+25,23
+```
+
+按真实时间戳换算，用单调三次插值补全控制点之间的时间，逐帧表则直接沿用。快段跳过不用的帧，慢段按目标时间用 RIFE 补间，定格复用同一画面。2D 可合并近重复画面，3D 和未知风格保留原帧时间。如果要严格保留细小的原画变化，可用 unknown 并按需指定超分强度。硬切请先分镜。质量与速度需用实际素材复核。
+
+`interpolate` 保留原尺寸，`enhance` 只对选中的画面做 4K 处理。两者均保存 `输出文件.mp4.curve.csv`，记录每一帧请求的源秒数。复用时保持同一源片、裁切起点、风格和输出帧率。视频和表格任一已存在即停止。成功回执中，`sourceFramesKept`、`inserted`、`reusedFrames` 分别统计直接使用的原画、推理生成的帧和复用帧。剪映中按 1 倍速回填，原音轨独立保留。此命令不读取剪映曲线或写入时间线。
 
 ## 排错
 
 | 现象 | 检查方法 |
 | --- | --- |
-| 不认识 `--engine` | 运行解压目录里的 `./vcut version`，应显示 `vcut 0.5.0`。检查 PATH 是否指向旧版。 |
+| 不认识 `--engine` | 运行解压目录里的 `./vcut version`，需为 0.5.0 或以上，变速需 0.5.2 或以上。检查 PATH 是否指向旧版。 |
 | `E_DEP` 或缺少 Python 包 | 运行 `./vcut deps anime`，核对缺项。自定义 `VCUT_ANIME_HOME` 和 `VCUT_ANIME_PYTHON` 时均用绝对路径，换终端后需要重新设置或加入个人环境配置。 |
 | 校验失败 | 核对原始下载文件及版本。运行目录下应有 `r426/flownet.pkl`、`r426/IFNet_HDv3.py` 和 `anime.pth`。不要编辑网络定义的换行或绕过校验。 |
 | 缺少编码器、推理或写入失败 | 查回执的 `work` 目录中的 `anime.log`。检查 libx264、显存、剩余空间和输出磁盘是否支持硬链接。使用偶数宽高、方形像素、无旋转的逐行 SDR 视频。 |

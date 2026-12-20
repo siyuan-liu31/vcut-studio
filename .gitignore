@@ -40,3 +40,5 @@ __pycache__/
 .venv/
 *.pth
 *.pkl
+*.textpreset
+*.mp4.curve.csv

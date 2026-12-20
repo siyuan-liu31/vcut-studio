@@ -71,6 +71,22 @@ HyperFrames 使用 Node.js 22.19+，可通过 `vcut update --only hf --apply` �
 
 长任务建议指定稳定的 `--request-id`。默认在本机等待，`--once` 只返回单次快照，`--timeout 10m` 只停止等待。出现故障时按 JSON 的 code、nativeCode 和 mcp 字段定位。已受理或结果未知时只查原工程、原任务或文件。不要重复提交、切换模型或自动同意费用。Hub 需要在当前宿主看到画布后按原回执续接。遇到问卷、付费或登录，先让用户处理。成功返回也要检查 answer 及产物。用 `--fields 字段,嵌套.字段` 补充摘要。完整结构化回执 `--raw` 可能含本机路径及临时凭据，避免公开粘贴。
 
+## 剪映个人字幕预设
+
+本节需支持 `vcut captions presets` 的 0.5.1 或更新源码版，v0.5.0 安装包没有这两个子命令。macOS 本机可在剪映「文本 → 我的 → 个人预设」保存或查看样式。以下命令直接读取当前用户的 Text_V2 文件，离线执行，无需启动连接器。
+
+```sh
+vcut captions presets
+vcut captions apply --preset '示例底字' --track 1 --input copy.json --output styled.json
+vcut captions apply --preset '示例底字' --track 1 --input copy.json --output styled.json --run
+```
+
+先检查列表中的 `supported`。按实际预设名称和轨道替换示例。输入为剪映用户目录外的明文时间线副本，大小上限 128 MiB。`--track` 是从 0 起算的 `tracks` 数组下标，可重复传入。复合片段需要提供包含字幕的内层时间线。预检成功后用 `--run` 在已有目录中独占创建新文件。文件系统须支持硬链接。
+
+当前适用于 v6 的底部居中纯色文字，支持加粗、描边和轮廓光。字体与效果需要存在于本机缓存。仅更换指定轨道的单样式字幕，保留原句、时码和其他轨道。共享素材、旋转、关键帧、混合样式或顶部文字会阻止整次另存。不会复制预设示例句或封面。结果引用本机缓存路径，请勿公开分发。另存结果不会自动装入剪映。导入工程后应在画面中复查长句、位置与发光。
+
+`vcut help captions add` 等既有命令仍通过原有工具执行。新子命令失败时不会切换工具重试。
+
 ## LibTV
 
 `vcut libtv models Seedance` 精简显示模型名。使用 `vcut libtv node --help` 建立或修改节点，`vcut libtv download --help` 下载成品。项目、画布和登录态沿用官方 CLI。原生节点修改直接生效。以下示例仅读取已配置的单个视频节点，数字为演示，实际用当前配置已有的单条估价。
@@ -105,7 +121,7 @@ vcut enhance input.mp4 output.mp4 --engine anime --style 3d --run
 
 - 无 `--run` 时仅预检。请使用短的单镜头、逐行 SDR、无旋转、方形像素、宽高为偶数的本地视频。目标为新的静音 MP4。有音轨时另需 `--mute`，原文件保持不变。用 `--keep-work` 保留日志和计时文件。出错查看 work 目录下的 anime.log。
 - 先按源时间戳补至 60 fps，约 23.976 和 29.97 fps 的片源默认补至 60000/1001，已达到约 60 fps 的输入保持原帧率。可用 `--fps` 指定不低于输入且不超过 240 的帧率。仅补帧用 `interpolate` 并指定更高目标。仅超分用 `upscale`，需恒定帧率。两条命令也要传 `--engine anime`。
-- 2D 用 `--style 2d`，相邻近重复帧可合并为同一动作，保留时间长度，超分混合 100%。3D 用 `--style 3d`，默认与未知风格均不去重，混合 70%。不存在按固定间隔抽帧的步骤。自动切点判断可能漏检，跨镜头先切开。按动作曲线选帧时，将选帧放在补帧和超分两条命令之间。
+- 2D 用 `--style 2d`，相邻近重复帧可合并为同一动作，保留时间长度，超分混合 100%。3D 用 `--style 3d`，默认与未知风格均不去重，混合 70%。不存在按固定间隔抽帧的步骤。自动切点判断可能漏检，跨镜头先切开。0.5.2 起 `interpolate` 和 `enhance` 支持[按动作曲线取帧](anime.md#变速与逐帧取样)，可按原尺寸试剪或直接输出 4K。
 - `--strength 0..100` 指模型输出占比，余下为常规 Lanczos 缩放。0 跳过超分模型。按比例适配 3840 × 2160，竖屏为 2160 × 3840，必要时居中补黑边。放大超过 4 倍时用 Lanczos 继续缩放。已达到有效目标尺寸时跳过超分模型。
 - 核对 plan.ContentWidth、ContentHeight、Frames 和 Stages。执行后检查 result 与 metrics。elapsedSeconds 包含 Python 启动、模型加载和处理，不含前置检查和最终验证。公开评测的独立脚本另计预热后的时间。
 

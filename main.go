@@ -15,7 +15,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const version = "0.5.0"
+const version = "0.5.2"
 
 type M = map[string]any
 
@@ -227,6 +227,16 @@ func cli(a []string) int {
 			return problem(7, "E_INSTALL", e)
 		}
 		return emit(out, 0)
+	case "captions":
+		if len(a) == 1 || contains("-h --help", a[1]) {
+			return help(a[:1])
+		}
+		if a[1] == "presets" || a[1] == "apply" {
+			if len(a) == 3 && contains("-h --help", a[2]) {
+				return help(a[:1])
+			}
+			return captionCommand(a[1:])
+		}
 	case "legacy", "cutcli":
 		return passthrough(exec.Command(binary("cutcli"), a[1:]...))
 	case "--version", "-V", "version":
