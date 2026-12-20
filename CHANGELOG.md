@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.5.0 · 2026-12-20 · 本地动漫引擎
 
+- 新增可选的 `--engine anime`。在源尺寸用 RIFE 4.26 补帧后，用 AnimeVideo V3 输出 4K。保留原有 Topaz 与 SVFI 命令。
+- 2D 默认 100%，3D 和未指定风格默认 70%。支持分步执行、目标帧率、混合比例与耗时统计。仅输出静音 MP4。
+- 五个平台的压缩包均提供[模型安装说明](docs/anime.md)和离线安装脚本。模型、Python 环境及 FFmpeg 需单独准备。
 - 新增动漫画质评测，提供原片、2 倍和 4K 的同步预览、三段静音视频及 18 次计时记录。
-
 - The editing Skill keeps revisions on separate timelines within one project and skips extra media bin imports and checks by default.
 
 ## v0.4.1 · 2026-12-19 · Security update

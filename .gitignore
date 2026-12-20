@@ -37,3 +37,6 @@ __pycache__/
 .envrc
 
 .vcut-enhance-*/
+.venv/
+*.pth
+*.pkl

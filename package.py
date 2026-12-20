@@ -6,9 +6,9 @@ import hashlib, re
 root = Path(__file__).resolve().parent
 dist = root / 'dist'
 version = re.search(r'const version = "([^"]+)"', (root / 'main.go').read_text()).group(1)
-common = ['docs/showcase/turn.webp', 'docs/showcase/detail.webp', 'README.md', 'README.en.md', 'README.ja.md', 'README.ko.md', 'docs/integrations.md', 'examples/demo.py', 'CONTRIBUTING.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.txt', 'LICENSE', 'examples/keywords.json', 'docs/local-index.md']
+common = ['tools/install_anime.py', 'docs/anime.md', 'docs/showcase/turn.webp', 'docs/showcase/detail.webp', 'README.md', 'README.en.md', 'README.ja.md', 'README.ko.md', 'docs/integrations.md', 'examples/demo.py', 'CONTRIBUTING.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.txt', 'LICENSE', 'examples/keywords.json', 'docs/local-index.md']
 sources = ['main.go', 'parse.go', 'install.go', 'help.go', 'update.go', 'libtv.go',
-           'topaz.go', 'svfi.go', 'enhance.go', 'enhance_test.go', 'index.go', 'local_search.go', 'index_test.go', 'find.go', 'plugins.go', 'media.go', 'plugins_test.go', 'run.go', 'vcut_test.go', 'go.mod', 'go.sum', 'package.json', 'package-lock.json',
+           'topaz.go', 'svfi.go', 'enhance.go', 'enhance_test.go', 'anime.go', 'anime_test.go', 'anime_worker.py', 'index.go', 'local_search.go', 'index_test.go', 'find.go', 'plugins.go', 'media.go', 'plugins_test.go', 'run.go', 'vcut_test.go', 'go.mod', 'go.sum', 'package.json', 'package-lock.json',
            'skills/vcut/SKILL.md', 'skills/vcut/agents/openai.yaml',
            '.gitignore', 'build.sh', 'package.py', 'docs/llm-wiki.md', '.github/workflows/test.yml']
 hashes = []

@@ -4,9 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.4.1 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux
+**[VCut v0.5.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.0)** · macOS / Windows / Linux
 
-**セキュリティ更新**　v0.4.0 から v0.4.1 へ更新してください。アーカイブの SHA-256 を確認して実行ファイルを置き換え、`vcut version` で確認します。索引の再作成は不要です。
+**v0.5.0 の新機能**　[モデルの導入手順](docs/anime.md)に従って、RIFE 4.26 でフレームを補間し、AnimeVideo V3 で 4K に拡大できます。モデルは別途用意してください。既存の索引はそのまま使えます。
 
 OS と CPU に合うファイルを選び、SHA256SUMS で検証してから展開します。バイナリは未署名です。ビルド済みのパッケージを使う場合、Go は不要です。
 
@@ -99,6 +99,7 @@ vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
 | 長さで絞り込む | `vcut find --index trip --max-seconds 4` | 作成時に --probe または --visual |
 | 必要なツールを確認 | `vcut deps visual` | 不足分と導入方法を表示 |
 | モーションの確認 | `vcut hf check ./demo` | HyperFrames |
+| アニメの補間と 4K 拡大を事前確認 | `vcut enhance in.mp4 out.mp4 --engine anime --style 2d` | [導入手順](docs/anime.md) · `vcut deps anime` |
 | 無音の 4K 拡大とフレーム補間の設定を確認 | `vcut enhance in.mp4 out.mp4 --topaz-preset ./uhd.json` | macOS · Topaz Video AI 7 + SVFI · `vcut help enhance` |
 | 剪映のプロジェクト一覧 | `vcut list` | 剪映デスクトップ版と公式 MCP |
 

@@ -83,6 +83,32 @@ vcut libtv generate SHOT --project CANVAS --model 'Seedance 2.5' --credits 100 -
 
 为便于逐条核对，包装层不开放直接 --run、整组重跑、超分和样片转正片提交。原生剪映任务无法用 LibTV 的估价规则自动核对，明确要求 LibTV 时请走 libtv 子命令。
 
+## 本地动漫补帧与 4K 超分
+
+[按系统安装模型并验证](anime.md)。从 v0.5.0 起，通过 `--engine anime` 选择独立引擎。已在 Apple Silicon 上实测。此流程不调用 Topaz、SVFI 或远端服务。未指定引擎的旧命令保持原有行为。
+
+准备 FFmpeg（含 libx264）、ffprobe、可信的 Python 环境和本地模型。实测使用 Python 3.12、PyTorch 2.16、OpenCV 和 NumPy。设置 `VCUT_ANIME_HOME` 为运行目录的绝对路径，默认是 `~/.local/share/vcut/anime`。目录内的 `.venv/bin/python` 或 `.venv/Scripts/python.exe` 优先于系统 python3。可用 `VCUT_ANIME_PYTHON` 指定解释器绝对路径。
+
+| 相对于运行目录的路径 | 文件 |
+| --- | --- |
+| `r426/flownet.pkl` | RIFE 4.26 归档 train_log 中的权重 |
+| `r426/IFNet_HDv3.py` | 同一归档的网络定义，保留原始换行 |
+| `anime.pth` | Real-ESRGAN 的 realesr-animevideov3.pth，更名后放入 |
+
+文件按源码 anime_worker.py 的 FILES 表逐一校验 SHA-256。模型和第三方网络定义均需自行准备，遵循各自许可。程序不下载或安装依赖。先用 `vcut help enhance` 核对当前可执行文件支持该参数。
+
+```sh
+vcut deps anime
+vcut enhance input.mp4 output.mp4 --engine anime --style 3d
+vcut enhance input.mp4 output.mp4 --engine anime --style 3d --run
+```
+
+- 无 `--run` 时仅预检。请使用短的单镜头、逐行 SDR、无旋转、方形像素、宽高为偶数的本地视频。目标为新的静音 MP4。有音轨时另需 `--mute`，原文件保持不变。用 `--keep-work` 保留日志和计时文件。出错查看 work 目录下的 anime.log。
+- 先按源时间戳补至 60 fps，约 23.976 和 29.97 fps 的片源默认补至 60000/1001，已达到约 60 fps 的输入保持原帧率。可用 `--fps` 指定不低于输入且不超过 240 的帧率。仅补帧用 `interpolate` 并指定更高目标。仅超分用 `upscale`，需恒定帧率。两条命令也要传 `--engine anime`。
+- 2D 用 `--style 2d`，相邻近重复帧可合并为同一动作，保留时间长度，超分混合 100%。3D 用 `--style 3d`，默认与未知风格均不去重，混合 70%。不存在按固定间隔抽帧的步骤。自动切点判断可能漏检，跨镜头先切开。按动作曲线选帧时，将选帧放在补帧和超分两条命令之间。
+- `--strength 0..100` 指模型输出占比，余下为常规 Lanczos 缩放。0 跳过超分模型。按比例适配 3840 × 2160，竖屏为 2160 × 3840，必要时居中补黑边。放大超过 4 倍时用 Lanczos 继续缩放。已达到有效目标尺寸时跳过超分模型。
+- 核对 plan.ContentWidth、ContentHeight、Frames 和 Stages。执行后检查 result 与 metrics。elapsedSeconds 包含 Python 启动、模型加载和处理，不含前置检查和最终验证。公开评测的独立脚本另计预热后的时间。
+
 ## 在 Mac 上超分与补帧
 
 在 Apple Silicon 上以 Topaz Video AI 7.1.4 和 Steam 版 SVFI 8.9.5 验证。两款程序、授权和本地模型需自行准备。先启动一次 SVFI 完成 OLS 初始化，运行时保持 Steam 登录。使用本机可信的 JSON 和 INI，勿加载陌生来源的预设或模型。

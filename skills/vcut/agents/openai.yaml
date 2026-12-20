@@ -1,4 +1,4 @@
 interface:
   display_name: "VCut Studio"
-  short_description: "检索本地和夸克素材，剪片、Topaz 超分、SVFI 补帧与剪映导出"
+  short_description: "检索本地和夸克素材，剪片、RIFE 补帧、动漫 4K 超分与剪映导出"
   default_prompt: "用 $vcut 查找最近的三个剪映工程。"

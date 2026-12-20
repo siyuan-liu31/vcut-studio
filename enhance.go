@@ -107,17 +107,28 @@ func enhance(a []string) int {
 	keep := f.Bool("keep-work", false, "")
 	run := f.Bool("run", false, "")
 	mute := f.Bool("mute", false, "")
+	engine := f.String("engine", "legacy", "")
+	style := f.String("style", "unknown", "")
+	strength := f.String("strength", "", "")
+	fps := f.String("fps", "", "")
 	if e := f.Parse(a[3:]); e != nil || f.NArg() != 0 {
 		return problem(2, "E_USAGE", fmt.Errorf("见 vcut help enhance"))
 	}
-	wrongFlag := false
+	wrongFlag := *engine != "legacy" && *engine != "anime"
 	f.Visit(func(v *flag.Flag) {
+		if *engine == "anime" {
+			if contains("svfi-preset topaz-preset", v.Name) || op == "upscale" && v.Name == "fps" || op == "interpolate" && v.Name == "strength" || v.Value.String() == "" {
+				wrongFlag = true
+			}
+		} else if contains("fps style strength", v.Name) {
+			wrongFlag = true
+		}
 		if op == "upscale" && v.Name == "svfi-preset" || op == "interpolate" && v.Name == "topaz-preset" {
 			wrongFlag = true
 		}
 	})
 	if wrongFlag {
-		return problem(2, "E_USAGE", fmt.Errorf("预设与命令不匹配"))
+		return problem(2, "E_USAGE", fmt.Errorf("参数与引擎或命令不匹配"))
 	}
 	input, e := filepath.Abs(a[1])
 	if e != nil || !regular(input) {
@@ -131,6 +142,9 @@ func enhance(a []string) int {
 		return problem(2, "E_EXISTS", fmt.Errorf("目标存在或不可访问，未覆盖"))
 	}
 	feature := map[string]string{"enhance": "enhance", "upscale": "topaz", "interpolate": "svfi"}[op]
+	if *engine == "anime" {
+		feature = "media"
+	}
 	if code := require(feature); code != 0 {
 		return code
 	}
@@ -140,6 +154,16 @@ func enhance(a []string) int {
 	}
 	if info.Audio && !*mute {
 		return problem(2, "E_USAGE", fmt.Errorf("当前版本为静音画质测试，含音轨输入需 --mute"))
+	}
+	if *engine == "anime" {
+		c, e := planAnime(op, *style, *strength, *fps, info)
+		if e != nil {
+			return problem(2, "E_USAGE", e)
+		}
+		if ok, hint := animeCheck(c.dependencies()); !ok {
+			return emit(M{"code": "E_DEP", "missing": M{"anime": hint}, "sent": false}, 9)
+		}
+		return runAnime(c, info, input, dest, *run, *keep)
 	}
 	var cfg map[string]string
 	var topaz *upscalePlan

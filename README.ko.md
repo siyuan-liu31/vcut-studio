@@ -4,9 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.4.1 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux
+**[VCut v0.5.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.0)** · macOS / Windows / Linux
 
-**보안 업데이트**　v0.4.0에서 v0.4.1로 업데이트하세요. 압축 파일의 SHA-256을 확인한 후 실행 파일을 교체하고 `vcut version`으로 확인하세요. 기존 색인을 그대로 사용할 수 있습니다.
+**v0.5.0 새 기능**　[모델 설치 안내](docs/anime.md)에 따라 RIFE 4.26으로 프레임을 보간한 뒤 AnimeVideo V3로 4K까지 확대할 수 있습니다. 모델은 별도로 설치하세요. 기존 색인은 그대로 사용할 수 있습니다.
 
 운영체제와 CPU에 맞는 파일을 선택하고 SHA256SUMS로 검증한 뒤 압축을 푸세요. 실행 파일은 서명되지 않았습니다. 빌드된 패키지를 사용하면 Go를 설치할 필요가 없습니다.
 
@@ -99,6 +99,7 @@ vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
 | 길이로 필터링 | `vcut find --index trip --max-seconds 4` | 인덱스 생성 시 --probe 또는 --visual |
 | 의존성 확인 | `vcut deps visual` | 누락된 도구와 설치 방법 표시 |
 | 모션 그래픽 프로젝트 검사 | `vcut hf check ./demo` | HyperFrames |
+| 애니메이션 보간 및 4K 확대 사전 확인 | `vcut enhance in.mp4 out.mp4 --engine anime --style 2d` | [설치 안내](docs/anime.md) · `vcut deps anime` |
 | 무음 4K 업스케일 및 프레임 보간 설정 확인 | `vcut enhance in.mp4 out.mp4 --topaz-preset ./uhd.json` | macOS · Topaz Video AI 7 + SVFI · `vcut help enhance` |
 | 젠잉 프로젝트 목록 | `vcut list` | 剪映 데스크톱 앱과 공식 MCP |
 

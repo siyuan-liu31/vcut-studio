@@ -64,7 +64,7 @@ func upgradeHF(v string) error {
 }
 
 var features = map[string]string{
-	"topaz": "ffprobe topaz", "svfi": "ffprobe svfi", "enhance": "ffprobe topaz svfi",
+	"anime": "ffmpeg ffprobe anime", "topaz": "ffprobe topaz", "svfi": "ffprobe svfi", "enhance": "ffprobe topaz svfi",
 	"local": "", "visual": "ffmpeg ffprobe",
 	"clips": "python3 manjian", "asset": "assetctl", "quark": "node quarkclouddrive",
 	"editor": "node connector", "hf": "node22 hf ffmpeg ffprobe", "media": "ffmpeg ffprobe", "probe": "ffprobe",
@@ -74,6 +74,8 @@ var features = map[string]string{
 func requirement(name string) (bool, string) {
 	path := binary(name)
 	switch name {
+	case "anime":
+		return animeCheck("enhance")
 	case "topaz":
 		_, err := exec.LookPath(topazBin())
 		return err == nil && regular(filepath.Join(topazModels(), "prob-4.json")), "安装 macOS Topaz Video AI 7，在应用内准备 Proteus v4，VCUT_TOPAZ_DIR 可指定 .app/Contents"
@@ -160,7 +162,7 @@ func deps(args []string) int {
 	return emit(M{"ready": args}, 0)
 }
 func plugins() int {
-	return emit(M{"enhance": M{"topaz": len(missing("topaz")) == 0, "svfi": len(missing("svfi")) == 0}, "search": []string{"local", "clips", "asset", "quark"}, "assetctl": assetVersion(), "editor": "jianying MCP", "hf": hfVersion(), "media": "ffmpeg/ffprobe", "cutcli": installed(binary("cutcli")), "libtv": installed(binary("libtv")), "codexOnly": []string{"video-tool:video-understanding"}, "missing": missing("editor", "hf", "media", "libtv", "cutcli", "clips", "asset", "quark")}, 0)
+	return emit(M{"enhance": M{"anime": len(missing("anime")) == 0, "topaz": len(missing("topaz")) == 0, "svfi": len(missing("svfi")) == 0}, "search": []string{"local", "clips", "asset", "quark"}, "assetctl": assetVersion(), "editor": "jianying MCP", "hf": hfVersion(), "media": "ffmpeg/ffprobe", "cutcli": installed(binary("cutcli")), "libtv": installed(binary("libtv")), "codexOnly": []string{"video-tool:video-understanding"}, "missing": missing("editor", "hf", "media", "libtv", "cutcli", "clips", "asset", "quark")}, 0)
 }
 
 const hfCommands = "init info compositions timeline lint check snapshot preview render media-treatment grade-compare keyframes compare"

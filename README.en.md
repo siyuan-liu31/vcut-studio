@@ -4,9 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[Download VCut v0.4.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux
+**[Download VCut v0.5.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.0)** · macOS / Windows / Linux
 
-**Security update** — Upgrade from v0.4.0 to v0.4.1. Check the archive’s SHA-256, replace the executable, and run `vcut version`. Existing indexes are compatible.
+**New in v0.5.0** · [Install the anime models](docs/anime.md) for offline RIFE 4.26 interpolation followed by AnimeVideo V3 upscaling to 4K. Install weights separately. Existing indexes remain compatible.
 
 Choose your OS and CPU, verify the archive against SHA256SUMS, then extract it. The binaries are unsigned. No Go installation is needed for prebuilt packages.
 
@@ -99,6 +99,7 @@ The edit joins seconds 3–5 to the opening second. Visual matching compares spa
 | Filter by duration | `vcut find --index trip --max-seconds 4` | Index with --probe or --visual |
 | Check dependencies | `vcut deps visual` | Reports missing tools and setup hints |
 | Check a motion graphics project | `vcut hf check ./demo` | HyperFrames |
+| Preview anime interpolation and 4K upscaling | `vcut enhance in.mp4 out.mp4 --engine anime --style 2d` | [Setup](docs/anime.md) · `vcut deps anime` |
 | Preview a silent 4K upscale and interpolation job | `vcut enhance in.mp4 out.mp4 --topaz-preset ./uhd.json` | macOS · Topaz Video AI 7 + SVFI · `vcut help enhance` |
 | List Jianying projects | `vcut list` | Jianying desktop and its official MCP |
 

@@ -4,9 +4,9 @@
 
 **用一张截图找回原片，剪出想要的几秒。** VCut 在本地索引视频，支持按画面、文件名、目录和标签找镜头。原片留在原位。
 
-**[下载 VCut v0.4.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.4.1)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
+**[下载 VCut v0.5.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.0)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
 
-**安全更新**　v0.4.0 用户请升级到 v0.4.1。核对 SHA-256 后替换程序，运行 `vcut version` 确认。无需重建索引。
+**v0.5.0 新增本地动漫引擎**　[安装模型与使用说明](docs/anime.md) · RIFE 4.26 补帧 → AnimeVideo V3 超分到 4K。模型另装，支持离线处理。
 
 ## 画质对比
 
@@ -18,7 +18,7 @@
 
 **4K 多花多久？** 这 1 秒 3D 对话，2 倍用了 **4.22 秒**，4K 用了 **10.56 秒**。三组镜头里，从原片到 2 倍的变化最明显。想判断 4K 是否值得，建议放大看线条，再慢放看动作。
 
-[查看完整评测与 18 次计时 →](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k)　先用 RIFE 4.26 补帧，再用 AnimeVideo V3 超分。3D 混合 70%，2D 用 100%。这是独立模型实测，v0.4.1 下载包未集成这套流程。预览经过缩放，图片与视频不在代码的 MIT 许可范围内。
+[查看完整评测与 18 次计时 →](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k)　先用 RIFE 4.26 补帧，再用 AnimeVideo V3 超分。3D 混合 70%，2D 用 100%。评测使用独立脚本计时。预览经过缩放，图片与视频不在代码的 MIT 许可范围内。
 
 <details>
 <summary><b>什么时候补帧会出错？</b>　展开看手臂掠过脸部的那一帧</summary>
@@ -28,6 +28,18 @@
 左栏保留上一帧，中、右两栏是同一时刻的补帧结果。放大后，前臂与脸部交叠处的双影仍然可见。遇到这种快速遮挡，先检查补帧，再决定哪些帧值得超分。
 
 </details>
+
+### 用自己的镜头试一次
+
+按[安装指南](docs/anime.md)准备两个模型、Python 环境和 FFmpeg。以静音单镜头为例，在解压目录先预检，再生成新文件。Windows 把 `./vcut` 换成 `.\vcut.exe`。
+
+```sh
+./vcut deps anime
+./vcut enhance input.mp4 output.mp4 --engine anime --style 3d
+./vcut enhance input.mp4 output.mp4 --engine anime --style 3d --run
+```
+
+2D 用 `--style 2d`，默认 100%。3D 和未指定风格默认 70%。可加 `--strength 50` 调整混合比例。输出为静音 MP4，输入含声音时需明确加 `--mute`。
 
 ### 更多对照 · SVFI 与 Topaz
 
@@ -50,7 +62,7 @@
 
 ## 安装 VCut
 
-按系统和处理器选择压缩包，核对 SHA256SUMS 后解压。程序未经开发者签名。使用预编译包无需安装 Go。
+按系统和处理器选择压缩包，核对 SHA256SUMS 后解压。程序未经开发者签名。升级时请保留旧版并运行 `./vcut version` 核实新程序，无需重建索引。使用预编译包无需安装 Go。
 
 从源码构建时请准备 Git 和 [Go 1.27.5 或更新版本](https://go.dev/dl/)。以下命令从源码构建，基础检索无需剪映、Python 或账号。已经有同名程序时，请先检查安装位置并保留旧版本。
 
@@ -138,6 +150,7 @@ vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
 | 按时长筛选 | `vcut find --index trip --max-seconds 4` | 建库加 --probe 或 --visual |
 | 排查缺少的工具 | `vcut deps visual` | 返回缺项和安装建议 |
 | 检查动效工程 | `vcut hf check ./demo` | HyperFrames |
+| 预检动漫补帧和 4K 超分 | `vcut enhance in.mp4 out.mp4 --engine anime --style 2d` | [模型安装](docs/anime.md) · `vcut deps anime` |
 | 预览静音 4K 超分与补帧方案 | `vcut enhance in.mp4 out.mp4 --topaz-preset ./uhd.json` | macOS · Topaz Video AI 7 + SVFI · `vcut help enhance` |
 | 打开剪映工程列表 | `vcut list` | 剪映桌面版和官方 MCP |
 
@@ -147,7 +160,7 @@ vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
 
 从源码安装后运行 `vcut update --only skill --apply`，将内置的 `$vcut` Skill 安装到用户目录。新开 Codex 会话即可使用。若要连接剪映，请按[连接器说明](docs/integrations.md)准备剪映桌面版、Node.js 和 npm，另行执行 `vcut install --codex`。
 
-需要从参考片到成片的完整流程时，另装[AnimeFlow 漫剪 Skill](https://github.com/siyuan-liu31/animeflow#安装)。先审带滤镜和调色的粗剪，通过后再从干净镜头补帧、超分，最后回填调色并加字幕和特效。Topaz 和 SVFI 需自行安装，当前适配 macOS。两步都做时先用 `vcut interpolate`，再用 `vcut upscale`，组合命令 `vcut enhance` 的顺序相反。使用前查看 `vcut help enhance` 和软件许可。
+需要从参考片到成片的完整流程时，另装[AnimeFlow 漫剪 Skill](https://github.com/siyuan-liu31/animeflow#安装)。先审带滤镜和调色的粗剪，通过后再从干净镜头补帧、超分，最后回填调色并加字幕和特效。新流程使用 `vcut enhance --engine anime`。如需在两步之间按变速曲线选帧，请分开运行 `interpolate` 和 `upscale`，两步均指定 `--engine anime`。省略该选项时沿用原有 Topaz 与 SVFI 流程。
 
 下面的例子需要先用 `--probe` 或 `--visual` 获取片段时长。
 

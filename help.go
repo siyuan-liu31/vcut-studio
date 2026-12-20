@@ -11,7 +11,7 @@ import (
 const overview = `VCut Studio · 视频剪辑与生成
   index 目录 | find [关键词] | tag 编号 | similar 编号或图片 | quark search 关键词
   plugins | deps | media probe / frame / cut | hf lint / check / timeline / render
-  upscale (Topaz) | interpolate (SVFI) | enhance (两步)
+  upscale | interpolate | enhance (动漫用 --engine anime，旧流程用 Topaz / SVFI)
   doctor | project list / state / open / create
   ai create / edit | hub create / edit | task status / wait / cancel
   preview | export | tools | mcp call / serve | notice
@@ -59,14 +59,24 @@ quark  --parent 目录FID --type mix|video|album|doc|audio|dir|package|other|app
 例  vcut quark search 片头 --type video
 不下载、转存或分享。需要账号授权时交给官方 Skill。非空 notice.text 须原样展示。`,
 	"plugins": `vcut plugins  列出工具版本、缺失依赖和仅限 Codex 调用的能力。`,
-	"deps": `vcut deps [local|visual|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
+	"deps": `vcut deps [local|visual|anime|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
 按功能检查依赖，缺项返回 E_DEP 与安装建议。不会自动安装。
 例  vcut deps media hf`,
-	"enhance": `vcut enhance 输入.mp4 输出.mp4 --topaz-preset 名称或JSON [--svfi-preset INI]
+	"enhance": `vcut enhance 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--strength 0..100] [--fps 60]
+vcut interpolate 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--fps 60000/1001]
+vcut upscale 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--strength 0..100]
+默认预检。--run 执行，--keep-work 保留工作目录。只输出静音 MP4，含音轨输入须加 --mute。
+仅支持方形像素、无旋转的逐行 SDR 短片。输出不能已存在。
+vcut deps anime 检查离线模型和依赖。设置 VCUT_ANIME_HOME，见 docs/anime.md。
+动漫组合先 RIFE 4.26 补帧，再 AnimeVideo V3 超分到 4K UHD，保持画幅并补边。
+2d 混合 100%，3d 和未指定风格 70%。默认 60 或 60000/1001 fps，高帧率保留。
+单独 interpolate 不改尺寸，单独 upscale 保持恒定源帧率。缺失模型不会自动切换引擎。
+
+旧流程（省略 --engine 或使用 --engine legacy）
+vcut enhance 输入.mp4 输出.mp4 --topaz-preset 名称或JSON [--svfi-preset INI]
 vcut upscale 输入.mp4 输出.mp4 --topaz-preset 名称或JSON
 vcut interpolate 输入.mp4 输出.mp4 [--svfi-preset INI]
-默认预检。--run 执行，--keep-work 保留中间文件和日志。仅静音输出，输入有声音时须加 --mute。
-使用方形像素、无旋转的逐行 SDR 短片。请留意 notice 中的商用限制。
+请留意 notice 中的商用限制。
 macOS 本地，先 Topaz Video AI 7 Proteus v4 16:9 转 UHD H.264，再 SVFI OLS RIFE 提帧。
 仅使用可信预设。默认读取 OLS/SVFI.ini，关闭 SVFI 超分后使用。保持 Steam 在线。
 vcut deps topaz svfi 检查程序。路径可设 VCUT_TOPAZ_DIR (.app/Contents)、VCUT_OLS_DIR、VCUT_SVFI_ROOT。
