@@ -12,6 +12,7 @@ const overview = `VCut Studio · 视频剪辑与生成
   index 目录 | find [关键词] | tag 编号 | similar 编号或图片 | quark search 关键词
   plugins | deps | media probe / frame / cut | hf lint / check / timeline / render
   color analyze / match / preview / apply / lut / style  参考调色与风格库
+  repair subtitles / watermark / both  自动去字幕、角标或同时处理，另有 ocr / fill / colors
   upscale | interpolate | enhance (动漫用 --engine anime，旧流程用 Topaz / SVFI)
   captions presets / apply  本机个人字幕预设
   doctor | project list / state / open / create
@@ -66,9 +67,26 @@ quark  --parent 目录FID --type mix|video|album|doc|audio|dir|package|other|app
 例  vcut quark search 片头 --type video
 不下载、转存或分享。需要账号授权时交给官方 Skill。非空 notice.text 须原样展示。`,
 	"plugins": `vcut plugins  列出工具版本、缺失依赖和仅限 Codex 调用的能力。`,
-	"deps": `vcut deps [local|visual|color|vision|anime|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
+	"deps": `vcut deps [repair|ocr|lama|raft|sttn|sttn-auto|sttn-det|local|visual|color|vision|anime|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
 按功能检查依赖，缺项返回 E_DEP 与安装建议。不会自动安装。
 例  vcut deps media hf`,
+	"repair": `vcut repair subtitles|watermark|both 输入 输出.mp4 [--run]
+自动检测并按镜头修复底部对白、角标或两者。默认预检，--run 另存整片，保留原音轨和时序。
+--low-memory   缩小推理批次及参考帧缓存，回执 memory 给出释放和采样记录。
+--model auto|base|lama|sttn-auto|sttn-det   默认按镜头选用。base 禁用 STTN，lama 逐帧补绘。
+指定 STTN 时省略 --flow、--method。sttn-auto 仅对白，sttn-det 使用遮罩。手动指定不换模型。
+--method auto|temporal|spatial|lama  自动、仅借帧、局部插值或补绘
+--flow auto|classic|raft|off  自动、经典光流、要求 RAFT 辅助或关闭跨帧参考。显式非 auto 时跳过 STTN。
+--cuts 90,155  追加硬切后的首帧号，从 0 起算。reviewRanges 标出首尾、快速运动和估计补绘区间。
+--sample-fps 4   OCR 每秒 1–30 次。--roi x,y,w,h 改为指定区找字，--mask box 修复整个指定区。
+--protect x,y,w,h 排除区。--start 秒 --end 秒 仅修复该时间段，保留区间外画面。
+--tracks auto|keep|drop  仅全片去字幕默认移除独立字幕轨。drop 作用于整条字幕流。
+vcut repair ocr 视频 [--start 秒 --end 秒] [--fps 3] [--roi x,y,w,h]
+macOS Vision 检查画面文字。默认全画面，0 为逐帧，框坐标相对取样区归一化，编码方向。
+vcut repair colors 原片 成片   对比视频流色彩标签，查看 different 和 unspecified。
+vcut repair fill 原帧.png 剩余遮罩.png 输出.png [--run]
+支持同名 PNG 目录。灰度值 >=128 的区域用本地 LaMa 补绘，先借帧再提供剩余遮罩。
+默认预检，不覆盖。预检看 modelStatus，成片看 modelCounts 和 modelRanges。检查 vcut deps repair ocr lama，选装 vcut deps sttn raft。见 docs/repair.md。`,
 	"enhance": `vcut enhance 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--strength 0..100] [--fps 60]
 vcut interpolate 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--fps 60000/1001]
 vcut upscale 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--strength 0..100]
@@ -221,7 +239,7 @@ func help(args []string) int {
 	}
 	if k == "all" {
 		fmt.Println(overview)
-		for _, n := range strings.Fields("index find similar tag plugins deps quark media color enhance hf install update project ai task preview export mcp captions legacy libtv errors") {
+		for _, n := range strings.Fields("index find similar tag plugins deps quark media repair color enhance hf install update project ai task preview export mcp captions legacy libtv errors") {
 			fmt.Println("\n" + pages[n])
 		}
 		fmt.Println(generic)

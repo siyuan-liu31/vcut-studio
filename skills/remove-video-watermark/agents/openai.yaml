@@ -1,0 +1,3 @@
+interface:
+  display_name: "视频去水印与字幕处理"
+  short_description: "按镜头修复半透明水印、不透明角标与硬字幕，筛选无字幕片段并检查色差"

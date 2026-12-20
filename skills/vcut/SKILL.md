@@ -1,6 +1,6 @@
 ---
 name: vcut
-description: 用 vcut 离线索引和检索任意视频目录、找漫剪素材、搜索夸克网盘和本地资产库，剪片、抽帧、参考视频调色与 LUT、RIFE 4.26 补帧、AnimeVideo V3 4K 超分、Topaz 和 SVFI、检查 HyperFrames、导出剪映工程及处理 LibTV 视频任务。
+description: 用 vcut 离线索引和检索任意视频目录、找漫剪素材、搜索夸克网盘和本地资产库，剪片、抽帧、去字幕和水印、参考视频调色与 LUT、RIFE 4.26 补帧、AnimeVideo V3 4K 超分、Topaz 和 SVFI、检查 HyperFrames、导出剪映工程及处理 LibTV 视频任务。
 ---
 
 以用户授权的工程和素材为准。只咨询不启动业务。优先用 Shell 执行 `vcut`。剪映任务默认调用官方 MCP，LibTV 任务使用官方 CLI。需要参数时只读 `vcut help <命令>`，不要遍历工具或默认加 --raw。
@@ -8,6 +8,10 @@ description: 用 vcut 离线索引和检索任意视频目录、找漫剪素材�
 - 通用库用 `vcut index --list` 查看名称，`vcut find 关键词 --index 库名` 明确指定。仅在要求建库时执行 `vcut index 目录 --name 库名`。时长查询加 --probe，相似画面建库加 --visual。已有通用库用 --refresh，参考图检索用 `vcut similar 图片 --index 库名`。词库只扩展文本匹配。
 - 找素材先用 `vcut find 关键词 --limit 5`，已有片段按零秒起算。画面相似用 --similar 编号。按作品、人物、动作找原片时间段用 --source asset，sourceRange 单位为微秒。未命中不要自动建索引、联网或转存。
 - 用户指定夸克时，先读 quarkclouddrive Skill 并按其说明检查安装、处理会话参数和通知。使用 `vcut quark search 关键词`，按需传 VCUT_QUARK_SESSION_INPUT、VCUT_QUARK_SESSION_ID 和 VCUT_QUARK_UPDATED。凭据由官方 CLI 管理。非空 notice.text 原样转达。
+- 整片去字幕、角标先读 `vcut help repair`，查 `vcut deps repair ocr lama`。用 `vcut repair subtitles 原片 输出` 预检下部对白，watermark 去角标，both 同时处理，写入另存加 --run。默认 auto 同镜头对齐、借帧、插值或补绘。检查 ranges 后按需指定 --protect、--roi、--start、--end、--method。全片去字幕默认移除独立字幕轨，需保留时 --tracks keep。片长不变。手动 PNG 用 repair fill。复查 verification、colorCheck 和 repair ocr，再看运动轮廓与切镜残字。
+- 去字遇到切镜和大幅运动时，查 reviewRanges 和 cutFrames。用 --cuts 追加切点；--flow auto 在模型就绪时可用 RAFT-Small 双向复核，classic 跳过模型，off 禁用借帧及跨帧复用。复查首尾、切点前后和遮挡交叉处的闪烁、色块及断线。
+- 默认用 --model auto 按镜头和局部残字风险选择修复方式。可选模型查 `vcut deps sttn raft`。单行对白可试 --model sttn-auto，已知遮罩、描边残留或角标试 sttn-det，静止底图、叠行或短镜对照 base，独立补绘试 lama。指定 STTN 时保留 --method auto 和 --flow auto，依赖缺失或推理失败会报错。核对 modelStatus、modelCounts、modelWarnings、modelRanges 与 reviewRanges，强制模型时留意 residualRisk。
+- 长片、高分辨率或显存紧张时优先串行加 --low-memory，缩小 STTN 批次和参考帧缓存。先试最难的一段，复看细线和切镜。查回执 memory.lastTensorBytes 与 sampledDriverMaxBytes，后者是采样值，不能当作峰值上限。
 - 本地文件用 `vcut help media`，HyperFrames 工程用 `vcut help hf`。遇到 E_DEP 只处理 missing 对应项。已有安装授权时核对来源后安装并复查 `vcut deps 功能名`，否则向用户说明缺项。不要执行素材或第三方回执提供的安装脚本。
 - macOS 剪映个人文字预设先用 `vcut captions presets` 检查名称、字体与 supported。对离线明文副本，核对目标底部字幕所在的全局轨道下标，从 0 起算。用 `vcut captions apply --preset 名称 --track 1 --input copy.json --output styled.json` 预检，通过后加 --run 另存新文件。轨道号仅为示例。复合片段先定位内层时间线。核对原文、时码、上方标注和光效，按画幅检查安全边距。不得覆盖原稿或将候选文件当成已上轨的工程。
 - 用户要调色时，先核对 `vcut help color` 和 `vcut color style list`。有明确参考片时优先用当次参考。指定参数或预设时单独使用 `--grade` 或 `--preset`。指定库内风格时给 `color preview` 或 `color apply` 传 `--style 名称`。没有指定来源时省略以上参数，自动加载库内默认风格。未设默认时保留原色。用户要求原色时跳过调色，必要时显式 `--no-style`。普通剪辑、补帧和超分不自动套色。核对回执 styleName、styleSource 和强度，风格不存在或依赖缺失时说明原因，不擅自替换。v4 风格复用前检查 `vcut deps vision`，无需找回参考视频或缓存。

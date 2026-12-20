@@ -67,6 +67,9 @@ var features = map[string]string{
 	"vision": "ffmpeg ffprobe vision",
 	"color":  "ffmpeg ffprobe lut3d haldclut libx264 lutrgb gblur blend unsharp noise vignette lutyuv",
 	"anime":  "ffmpeg ffprobe anime", "topaz": "ffprobe topaz", "svfi": "ffprobe svfi", "enhance": "ffprobe topaz svfi",
+	"sttn": "sttn-auto sttn-det", "sttn-auto": "sttn-auto", "sttn-det": "sttn-det",
+	"repair": "ffmpeg ffprobe repair-video", "raft": "raft",
+	"ocr": "ffmpeg ffprobe swift-vision", "lama": "lama",
 	"local": "", "visual": "ffmpeg ffprobe",
 	"clips": "python3 manjian", "asset": "assetctl", "quark": "node quarkclouddrive",
 	"editor": "node connector", "hf": "node22 hf ffmpeg ffprobe", "media": "ffmpeg ffprobe", "probe": "ffprobe",
@@ -87,6 +90,16 @@ func requirement(name string) (bool, string) {
 		}
 		output, e := exec.Command("ffmpeg", "-hide_banner", option).Output()
 		return e == nil && contains(string(output), name), "请安装含 " + name + " 的 FFmpeg"
+	case "sttn-auto", "sttn-det":
+		return sttnCheck(name)
+	case "raft":
+		return raftCheck()
+	case "repair-video":
+		return videoRepairCheck()
+	case "lama":
+		return lamaCheck()
+	case "swift-vision":
+		return runtime.GOOS == "darwin" && exec.Command("swift", "--version").Run() == nil, "安装 macOS Swift 和 Vision 支持"
 	case "vision":
 		return visionCheck()
 	case "anime":

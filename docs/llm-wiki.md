@@ -43,3 +43,21 @@ enhance.go 为 anime 的 interpolate 与 enhance 接收 --speed、--frames、--c
 ## 0.6.0 本地参考调色
 
 main.go 分发 color，color.go 解析选项、选择输入方式与读写参数。color_style.go 管理 root()/styles，名称.json 为独立 v1–v4 调色参数，default.json 为本机默认名称。style save 可从 grade 或 reference 建立风格，命名写入不覆盖。preview/apply 支持显式参考、参数、预设、命名风格和 --no-style。省略来源时读取默认项，未设置则恒等映射。损坏的选择文件不影响列表，显式清除时先备份。全量依赖检查验证 haldclut 时间同步，渲染仅检查所选模式的滤镜。长取样序列通过 FFmpeg 支持的文件参数传入。回执包含 styleSource，使用库内风格时另有 styleName。风格不进分发包。color_media.go 调用 FFmpeg 和 ffprobe 取样、执行 LUT 和校验交付。color_model.go 计算 SDR 的分段色偏、明暗、饱和度与色域限制，color_preview.go 内嵌 color_preview.html。参考图只取图像，视频取样禁用音频。color_adaptive.go 按镜头匹配参考分布，逐帧平滑并隔离短暂闪光。color_stream.go 校验目标恒帧率、逐帧提取缩略统计并向 FFmpeg 输送 RGB48 Hald 色表，预览按帧号选取。color_reference.go 全帧扫描，确定性聚类并保存真实帧的统计。v3 按镜头和逐帧匹配最近三张，80% 镜头与 20% 平滑帧混合。color_finish.go 在 Hald 格点上预混两种映射，空间光效经 FFmpeg 处理。动态配置默认 version 3，兼容 version 2。可选 --vision semantic 或 full 生成 version 4。color_vision.go 通过管道发送 RGB 关键帧给内嵌 color_vision.py，CPU 上用 CLIP 和可选 YOLOX 进行推理。参考片在 color_candidates.go 分镜和联合选帧，最多分析 3072 帧、保留 512 帧。color_cache.go 以内容、区间、模式、方向、模型摘要和算法版本索引本机参考特征，--run 才写入，算法变化需更新 referenceRevision。状态与目录见 docs/color.md。目标每镜最多三个干净帧，共享视觉代价，镜头与逐帧统计共同参与排名。vision 保存参考向量、旋转方向和可选布局与人物框，adaptive.visualShots 记录目标关键帧和人物框。运行 vcut deps vision 校验独立环境，VCUT_TEST_VISION=1 开启本机模型回归。工具与源码按 package.py 白名单分发，权重仅用户本机安装。复用时按目标重算。--static 与旧版 version 1 沿用固定 LUT。保留目标分辨率和时长，字段和约束见 [调色指南](color.md)。HTML 包含缩略图，保留在本地。测试用 go test -run TestColor ./...，打包要包含 HTML 模板，不含审片输出。
+
+## 本地文字复检和补绘
+
+内置 skills/vcut 提供命令入口。独立的 [remove-video-watermark](../skills/remove-video-watermark/SKILL.md) 随源码提供，含分镜修复、半透明水印标定和接缝检查。安装方式见 [配合 Codex](repair.md#配合-codex)。
+
+repair.go 分发 repair ocr、fill 和 colors。前者通过 FFmpeg 将采样帧送入内嵌的 repair_ocr.swift，用 showinfo 关联视频时间戳。fill 用独立解释器执行内嵌的 repair_lama.py，处理单对或同名目录 PNG，默认只检查，--run 才写入。tools/install_repair.py 和 worker 共同固定校验 big-lama.pt，权重置于 root()/repair，不能进入包。colors 读取 ffprobe 色彩属性并报告差异及缺失字段。参数与限制见[修复工具](repair.md)。测试用 VCUT_TEST_REPAIR=1 go test -count=1 -run TestRepair ./...。
+
+## 修复模型和显存
+
+repair_video.go 内嵌 repair_sttn.py。Router.plans 对独立解码的帧分镜、分段、重叠分块，与 window 按源帧号核对，再按遮罩回贴。--model auto 默认调度，base 走 Restorer。显式 STTN 失败直接报错，自动选择时用 modelStatus、modelWarnings 和 modelRanges 追溯。STTN、LaMa 和 RAFT 共用 ModelSlot，换模型、结束和异常路径释放，--low-memory 缩小推理批次和参考帧缓存，memory 报告 MPS 采样。tools/install_repair.py 与 repair_sttn.py 固定权重摘要。校验用 vcut deps sttn，真实模型测试设置 VCUT_TEST_REPAIR=1 VCUT_TEST_RAFT=1 VCUT_TEST_STTN=1 并运行 python -m unittest repair_video_test repair_sttn_test。详见[模型与回执](repair.md#多模型自动选择)。
+
+## 整片去字幕和角标
+
+repair_video.go 负责 repair subtitles、watermark、both 的参数、依赖、私有工作目录和校验后独占交付。repair_video.py 复用内嵌 Swift Vision 与 repair_lama.py。Timeline 以源 PTS 和镜头边界取样，按局部文字特征定位。window 独立解码同镜头稀疏候选，Restorer 按上下文选择借帧、插值或补绘。PyAV 以原位深编码，FFmpeg 复制音轨并处理独立字幕流。默认不裁片。参数与回执见[修复指南](repair.md)。权重及依赖只存在本地。Go 测试和修复环境的 python -m unittest repair_video_test 可复核，VCUT_TEST_REPAIR=1 启用实际模型测试。
+
+### 修复边界与运动模型
+
+repair_video.py 的 Timeline.index_shots 给文字锚点分镜。window 留存首尾和换字邻帧，限制大运动时的参考距离。Restorer 在切镜与强运动时清缓存，按邻域误差筛选局部变换。exposed_pan 从同镜头上下移动中找出露出的干净底图，按对齐后的坐标排除字幕区。soften_join 在自动对白遮罩内缘做自适应羽化。对白通过 signature 比较高频笔画，使用 same_row 区分上下行。caption_mask 对亮字收紧遮罩并检查黑色描边。steady_detail 只在同镜连续帧的稳定部分减轻补绘闪烁，按补丁计入 operations.stabilized。安装可选 RAFT-Small 后再用双向运动场挑选可借用的像素。reviewRanges 输出人工复看区间，格式见 [repair.md](repair.md#镜头边界与运动复核)。模型摘要在 tools/install_repair.py、repair_video.go、repair_video.py 保持一致。测试设置 VCUT_TEST_RAFT=1 可启用真实光流校验。
