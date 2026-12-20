@@ -12,7 +12,7 @@
 
 [![葫芦萝莉，局部放大 3 倍，原片、2 倍和 4K 并排](dialogue-3d.jpg)](dialogue-3d.jpg)
 
-[播放《葫芦萝莉》对话 · 6 秒](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/dialogue-3d.mp4)
+[下载静音 MP4 · 《葫芦萝莉》对话 · 6 秒](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/dialogue-3d.mp4)
 
 原片里，眼角和刘海边缘有些糊在一起。中、右两栏能看清额前分开的几束头发，脸颊上的纹理也变得更平滑。这里用 **70%** 超分混合，保留一部分原有的明暗过渡。选择强度时，可以一起看眼线是否清楚、皮肤是否过于光滑。
 
@@ -22,7 +22,7 @@
 
 [![轻音少女，模拟 360p 输入、2 倍和 4K 局部对照](turn-2d.jpg)](turn-2d.jpg)
 
-[播放《轻音少女》转身 · 4.5 秒](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/turn-2d.mp4)
+[下载静音 MP4 · 《轻音少女》转身 · 4.5 秒](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/turn-2d.mp4)
 
 盯住掠过肩膀的那缕头发。左栏一跳一跳地换位置，后两栏的移动更连续，眼睛轮廓也更完整。细发丝有被合并的风险。这里用 **100%** 超分，缩小看时，2 倍已能呈现大部分改善。
 
@@ -32,7 +32,7 @@
 
 [![火影忍者，前臂快速掠过时两种输出都出现重影](action-2d.jpg)](action-2d.jpg)
 
-[播放《火影忍者》交手 · 约 4.5 秒](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/action-2d.mp4)
+[下载静音 MP4 · 《火影忍者》交手 · 约 4.5 秒](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/action-2d.mp4)
 
 前臂快速掠过脸部时，中、右两栏都有半透明的双影。补帧在遮挡位置估错了轮廓，超分又把轮廓一起放大了。遇到这种镜头，建议先逐帧检查补出来的画面，必要时保留原来的动作节奏，再做超分。
 

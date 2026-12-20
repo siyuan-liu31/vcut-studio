@@ -14,11 +14,20 @@
 
 [![3D 对话与 2D 转身交替慢放，同一处局部在输入、2 倍与 4K 下的变化](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/compare.webp)](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k)
 
-**▶ 静音视频**　[3D 对话 · 眼线与发丝](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/dialogue-3d.mp4)　·　[2D 转身 · 8 帧到 60 帧](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/turn-2d.mp4)　·　[2D 交手 · 遮挡与重影](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/action-2d.mp4)
+**下载静音 MP4**　[3D 对话 · 眼线与发丝](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/dialogue-3d.mp4)　·　[2D 转身 · 8 fps 到 60 fps](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/turn-2d.mp4)　·　[2D 交手 · 遮挡与重影](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/action-2d.mp4)
 
 **4K 多花多久？** 这 1 秒 3D 对话，2 倍用了 **4.22 秒**，4K 用了 **10.56 秒**。三组镜头里，从原片到 2 倍的变化最明显。想判断 4K 是否值得，建议放大看线条，再慢放看动作。
 
 [查看完整评测与 18 次计时 →](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k)　先用 RIFE 4.26 补帧，再用 AnimeVideo V3 超分。3D 混合 70%，2D 用 100%。这是独立模型实测，v0.4.1 下载包未集成这套流程。预览经过缩放，图片与视频不在代码的 MIT 许可范围内。
+
+<details>
+<summary><b>什么时候补帧会出错？</b>　展开看手臂掠过脸部的那一帧</summary>
+
+![快速交手时，2 倍与 4K 输出的前臂边缘都出现了双影](https://raw.githubusercontent.com/siyuan-liu31/vcut-studio/main/docs/benchmarks/anime-4k/action-2d.jpg)
+
+左栏保留上一帧，中、右两栏是同一时刻的补帧结果。放大后，前臂与脸部交叠处的双影仍然可见。遇到这种快速遮挡，先检查补帧，再决定哪些帧值得超分。
+
+</details>
 
 ### 更多对照 · SVFI 与 Topaz
 
