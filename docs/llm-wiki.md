@@ -44,6 +44,10 @@ enhance.go 为 anime 的 interpolate 与 enhance 接收 --speed、--frames、--c
 
 main.go 分发 color，color.go 解析选项、选择输入方式与读写参数。color_style.go 管理 root()/styles，名称.json 为独立 v1–v4 调色参数，default.json 为本机默认名称。style save 可从 grade 或 reference 建立风格，命名写入不覆盖。preview/apply 支持显式参考、参数、预设、命名风格和 --no-style。省略来源时读取默认项，未设置则恒等映射。损坏的选择文件不影响列表，显式清除时先备份。全量依赖检查验证 haldclut 时间同步，渲染仅检查所选模式的滤镜。长取样序列通过 FFmpeg 支持的文件参数传入。回执包含 styleSource，使用库内风格时另有 styleName。风格不进分发包。color_media.go 调用 FFmpeg 和 ffprobe 取样、执行 LUT 和校验交付。color_model.go 计算 SDR 的分段色偏、明暗、饱和度与色域限制，color_preview.go 内嵌 color_preview.html。参考图只取图像，视频取样禁用音频。color_adaptive.go 按镜头匹配参考分布，逐帧平滑并隔离短暂闪光。color_stream.go 校验目标恒帧率、逐帧提取缩略统计并向 FFmpeg 输送 RGB48 Hald 色表，预览按帧号选取。color_reference.go 全帧扫描，确定性聚类并保存真实帧的统计。v3 按镜头和逐帧匹配最近三张，80% 镜头与 20% 平滑帧混合。color_finish.go 在 Hald 格点上预混两种映射，空间光效经 FFmpeg 处理。动态配置默认 version 3，兼容 version 2。可选 --vision semantic 或 full 生成 version 4。color_vision.go 通过管道发送 RGB 关键帧给内嵌 color_vision.py，CPU 上用 CLIP 和可选 YOLOX 进行推理。参考片在 color_candidates.go 分镜和联合选帧，最多分析 3072 帧、保留 512 帧。color_cache.go 以内容、区间、模式、方向、模型摘要和算法版本索引本机参考特征，--run 才写入，算法变化需更新 referenceRevision。状态与目录见 docs/color.md。目标每镜最多三个干净帧，共享视觉代价，镜头与逐帧统计共同参与排名。vision 保存参考向量、旋转方向和可选布局与人物框，adaptive.visualShots 记录目标关键帧和人物框。运行 vcut deps vision 校验独立环境，VCUT_TEST_VISION=1 开启本机模型回归。工具与源码按 package.py 白名单分发，权重仅用户本机安装。复用时按目标重算。--static 与旧版 version 1 沿用固定 LUT。保留目标分辨率和时长，字段和约束见 [调色指南](color.md)。HTML 包含缩略图，保留在本地。测试用 go test -run TestColor ./...，打包要包含 HTML 模板，不含审片输出。
 
+## 0.7.0 动效与参考运动
+
+motion.go 注册 motion analyze、校验自定义轨道并解三次贝塞尔。retime.go 的双向 CSV 显式启用。anime.go 将稠密相机轨道写到私有工作目录，anime_worker.py 在动效、倒放、最近帧预览或 2D 补帧时加载内嵌 motion_worker.py。正向解码后按时间取样，倒序积压帧缓存到临时文件，按输出序施加跟踪、模糊与变换。渲染独立检查原始切点。v1 参考运动报告供 AnimeFlow 使用，字段见[动效说明](motion.md)。测试使用 VCUT_TEST_ANIME=1 go test ./... 与动漫环境下的 python -m unittest motion_worker_test，权重留在用户目录。
+
 ## 本地文字复检和补绘
 
 内置 skills/vcut 提供命令入口。独立的 [remove-video-watermark](../skills/remove-video-watermark/SKILL.md) 随源码提供，含分镜修复、半透明水印标定和接缝检查。安装方式见 [配合 Codex](repair.md#配合-codex)。
@@ -61,3 +65,13 @@ repair_video.go 负责 repair subtitles、watermark、both 的参数、依赖、
 ### 修复边界与运动模型
 
 repair_video.py 的 Timeline.index_shots 给文字锚点分镜。window 留存首尾和换字邻帧，限制大运动时的参考距离。Restorer 在切镜与强运动时清缓存，按邻域误差筛选局部变换。exposed_pan 从同镜头上下移动中找出露出的干净底图，按对齐后的坐标排除字幕区。soften_join 在自动对白遮罩内缘做自适应羽化。对白通过 signature 比较高频笔画，使用 same_row 区分上下行。caption_mask 对亮字收紧遮罩并检查黑色描边。steady_detail 只在同镜连续帧的稳定部分减轻补绘闪烁，按补丁计入 operations.stabilized。安装可选 RAFT-Small 后再用双向运动场挑选可借用的像素。reviewRanges 输出人工复看区间，格式见 [repair.md](repair.md#镜头边界与运动复核)。模型摘要在 tools/install_repair.py、repair_video.go、repair_video.py 保持一致。测试设置 VCUT_TEST_RAFT=1 可启用真实光流校验。
+
+## 音轨动效规划
+
+[fx](effects.md) 在 effects.go 读取内嵌 effects.json，effects_worker.py 在本地分析起音并复用 motion_worker.py 的画面检测。plan.json v1 给出全片帧、切点风险和组合建议，逐镜文件经 readMotion 验证。源时间、运动和相机分离，临时工作片只在请求 compact 时提取。单镜用 interpolate 或 enhance，双镜合成保留 review。fx 与历史剪映 effects 入口互不替换。回归测试覆盖接缝速度、动作锚点、额外裁切和降级。
+
+## 漫剪审片顺序
+
+漫剪先交原色粗剪，核对选角、表情与歌词、动作、转场、速度和音画同步。粗剪只用原素材或代理，变速按最近源帧预览。待审期间不套滤镜、不调色、不补帧、不超分、不合成最终版。返修后重新交样，等待用户明确通过对应版本。通过后按选段回取原始单镜，先调色并保存参数，再用 RIFE 4.26 按确认曲线补帧，最后用 AnimeVideo V3 超分到 4K。保留原片，在同一项目新增精修时间线，避免重复套色，再恢复字幕和特效并复核。独立的画质测试与调色工具仍可按用户指定单独使用。
+
+动效规划和 2D 补间共享 motion_worker.near_duplicate 的全画面及局部差分判断。compact 以 24 fps 过滤器重建时间戳，在原像素格式无损编码。effects_worker_test.py 用不同源帧率逐帧比较解码结果。发版前用动漫解释器执行 `python -m unittest effects_worker_test motion_worker_test`，再核对包内 motion、fx、repair 帮助和静音试剪。

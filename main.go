@@ -15,7 +15,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const version = "0.6.0"
+const version = "0.7.0"
 
 type M = map[string]any
 
@@ -171,7 +171,7 @@ func cli(a []string) int {
 	if len(a) == 0 {
 		return help(nil)
 	}
-	if len(a) > 1 && a[1] == "--help" && contains("plugins deps media repair color enhance upscale interpolate hf find quark index similar tag", a[0]) {
+	if len(a) > 1 && a[1] == "--help" && contains("plugins deps media repair color motion fx enhance upscale interpolate hf find quark index similar tag", a[0]) {
 		return help(a[:1])
 	}
 	switch a[0] {
@@ -179,6 +179,10 @@ func cli(a []string) int {
 		return colorCommand(a[1:])
 	case "repair":
 		return repair(a[1:])
+	case "fx":
+		return effects(a[1:])
+	case "motion":
+		return motionAnalyze(a[1:])
 	case "enhance", "upscale", "interpolate":
 		return enhance(a)
 	case "index":

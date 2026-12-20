@@ -18,10 +18,13 @@ import (
 const maxRetimeFrames = 250000
 
 type retimeOptions struct {
-	speed, curve, frames string
+	speed, curve, frames, motion string
+	reverse, draft               bool
 }
 
-func (o retimeOptions) active() bool { return o.speed != "" || o.curve != "" || o.frames != "" }
+func (o retimeOptions) active() bool {
+	return o.motion != "" || o.speed != "" || o.curve != "" || o.frames != ""
+}
 
 type timeAnchor struct {
 	frame   int
@@ -56,6 +59,10 @@ func sourceTimes(input string) ([]float64, error) {
 func finiteTime(t float64) bool { return t >= 0 && !math.IsInf(t, 0) }
 
 func readAnchors(path, input string, duration float64) ([]timeAnchor, error) {
+	return readTimeMap(path, input, duration, false)
+}
+
+func readTimeMap(path, input string, duration float64, reverse bool) ([]timeAnchor, error) {
 	st, e := os.Stat(path)
 	if e != nil || !st.Mode().IsRegular() || st.Size() > 16<<20 || !strings.EqualFold(filepath.Ext(path), ".csv") {
 		return nil, fmt.Errorf("--curve 需要内置曲线名或不超过 16 MiB 的 CSV")
@@ -99,7 +106,7 @@ func readAnchors(path, input string, duration float64) ([]timeAnchor, error) {
 			j := int(t)
 			t = times[j] + (t-float64(j))*(times[min(j+1, len(times)-1)]-times[j])
 		}
-		if t >= duration || n > 0 && t < points[n-1].seconds {
+		if t >= duration || n > 0 && t < points[n-1].seconds && !reverse {
 			return nil, fmt.Errorf("成片帧 %d 的源时间越界或倒退", i)
 		}
 		points = append(points, timeAnchor{i, t})
@@ -126,11 +133,17 @@ func sampleAnchors(p []timeAnchor) []float64 {
 	}
 	m[0], m[n-1] = d[0], d[n-2]
 	if n > 2 {
-		endpoint := func(a, b int) float64 { return max(0, ((2*h[a]+h[b])*d[a]-h[a]*d[b])/(h[a]+h[b])) }
+		endpoint := func(a, b int) float64 {
+			v := ((2*h[a]+h[b])*d[a] - h[a]*d[b]) / (h[a] + h[b])
+			if v*d[a] <= 0 {
+				return 0
+			}
+			return math.Copysign(min(math.Abs(v), 3*math.Abs(d[a])), v)
+		}
 		m[0], m[n-1] = endpoint(0, 1), endpoint(n-2, n-3)
 	}
 	for i := 1; i < n-1; i++ {
-		if d[i-1] > 0 && d[i] > 0 {
+		if d[i-1]*d[i] > 0 {
 			a, b := 2*h[i]+h[i-1], h[i]+2*h[i-1]
 			m[i] = (a + b) / (a/d[i-1] + b/d[i])
 		}
@@ -142,7 +155,11 @@ func sampleAnchors(p []timeAnchor) []float64 {
 		for j := start.frame + 1; j < end.frame; j++ {
 			x := float64(j-start.frame) / h[i]
 			t := start.seconds + x*x*(3-2*x)*(end.seconds-start.seconds) + h[i]*x*(1-x)*((1-x)*m[i]-x*m[i+1])
-			out[j] = min(end.seconds, max(out[j-1], t))
+			if d[i] < 0 {
+				out[j] = max(end.seconds, min(out[j-1], t))
+			} else {
+				out[j] = min(end.seconds, max(out[j-1], t))
+			}
 		}
 	}
 	out[len(out)-1] = p[n-1].seconds
@@ -157,7 +174,7 @@ func (o retimeOptions) positions(input string, src clipStats, fps float64) (stri
 		if o.frames != "" {
 			return "", nil, fmt.Errorf("CSV 尾点决定成片帧数，请省略 --frames")
 		}
-		points, e := readAnchors(o.curve, input, src.Seconds)
+		points, e := readTimeMap(o.curve, input, src.Seconds, o.reverse)
 		if e != nil {
 			return "", nil, e
 		}

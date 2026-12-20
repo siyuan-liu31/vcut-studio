@@ -4,9 +4,11 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.6.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0)** · macOS / Windows / Linux
+**[VCut v0.7.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0)** · macOS / Windows / Linux
 
-**v0.6.0 · 参照動画の色を別の動画にも。** スタイルをローカルに保存し、強度を比較できます。素材を替えるとショットごとに再照合します。　[スタイルの導入](docs/color.md#本机调色风格库) · [任意の視覚モデル](docs/color.md#安装可选模型)
+**v0.7.0** · 補間前に速度変化や逆再生を試せます。参照映像の動きと手元の音声から演出を検討し、字幕やロゴの修復もローカルで行えます。[カメラワーク](docs/motion.md) · [演出](docs/effects.md) · [修復](docs/repair.md)
+
+**参照動画の色を別の動画にも。** スタイルをローカルに保存し、強度を比較できます。素材を替えるとショットごとに再照合します。　[スタイルの導入](docs/color.md#本机调色风格库) · [任意の視覚モデル](docs/color.md#安装可选模型)
 
 [モデルの導入手順](docs/anime.md)に従って、RIFE 4.26 でフレームを補間し、AnimeVideo V3 で 4K に拡大できます。モデルは別途用意してください。既存の索引はそのまま使えます。
 

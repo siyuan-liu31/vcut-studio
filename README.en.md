@@ -4,9 +4,11 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[Download VCut v0.6.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0)** · macOS / Windows / Linux
+**[Download VCut v0.7.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0)** · macOS / Windows / Linux
 
-**New in v0.6.0 · Reuse the color of a reference clip.** Save a local look, compare strengths in a browser and rematch each shot when you change footage.　[Style library setup](docs/color.md#本机调色风格库) · [Optional visual matching](docs/color.md#安装可选模型)
+**New in v0.7.0** · Preview a speed ramp or reverse motion before interpolation. Analyze a reference shot, plan effects using your own audio and repair overlays locally. [Motion](docs/motion.md) · [Effects](docs/effects.md) · [Repair](docs/repair.md)
+
+**Reuse the color of a reference clip.** Save a local look, compare strengths in a browser and rematch each shot when you change footage.　[Style library setup](docs/color.md#本机调色风格库) · [Optional visual matching](docs/color.md#安装可选模型)
 
 [Install the anime models](docs/anime.md) for offline RIFE 4.26 interpolation followed by AnimeVideo V3 upscaling to 4K. Install weights separately. Existing indexes remain compatible.
 

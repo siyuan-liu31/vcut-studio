@@ -1,0 +1,17 @@
+[
+  {"id":"hold","name":"留白","scenes":["quiet","dialogue","still","unknown"],"cue":"停顿、长音或对白","method":"保持原时序或小幅匀速适配","avoid":"动作不可压缩时先换时长","check":"查口型和呼吸","mode":"motion","reverse":false},
+  {"id":"push","name":"缓推","scenes":["portrait","eye","still","dialogue"],"cue":"轻起音、情绪上扬","method":"三次缓出，轻推到眼神","avoid":"脸贴边或对白需稳时留白","check":"查眼位与额头","mode":"motion","reverse":false},
+  {"id":"pull","name":"揭景拉远","scenes":["wide","reveal","still"],"cue":"段落展开、环境交代","method":"从局部退到全景并收速","avoid":"低清或已在拉远时减弱","check":"检查边缘和画幅","mode":"motion","reverse":false},
+  {"id":"lift","name":"同一动作变速","scenes":["lift","turn","reach"],"cue":"抬头、抬手中途出现重音","method":"整段正放，速度峰对重音，峰后收住","avoid":"缺少中间姿态或跨切时换镜","check":"追头发与肩线，确认未换景","mode":"motion","reverse":false},
+  {"id":"orbit","name":"旋身悬停","scenes":["spin","turn","dance"],"cue":"转身展开，前后有连续鼓点","method":"首尾加速，主体中间减速，镜头保持同向转动","avoid":"背景已快速旋转时避免重复滚转","check":"看身体转向和边缘裁切","mode":"motion","reverse":false},
+  {"id":"mirror","name":"微波炉 · 拉远再推近","scenes":["turn","lift","eye","spin","reach"],"cue":"可逆动作有双侧重音","method":"同一段正反走，折返点速度归零，两端近中间远","avoid":"对白、爆炸、单向因果或重复帧过多时禁用","check":"检查掉头无双停、姿态有差别","mode":"motion","reverse":true},
+  {"id":"mirror-in","name":"微波炉 · 推近再拉远","scenes":["turn","lift","eye","spin","reach"],"cue":"重音落在表情接缝","method":"正反接缝处推到近景，两侧缓出","avoid":"头部偏边或细节不足时降低倍率","check":"检查接缝处构图连续","mode":"motion","reverse":true},
+  {"id":"recoil","name":"短回拉","scenes":["hit","reach","dance"],"cue":"击打后有一次短促回声","method":"前进、短退、再前进，回拉仅占一小段","avoid":"因果动作不可逆时换冲击","check":"检查退回量与落点","mode":"motion","reverse":true},
+  {"id":"punch","name":"冲击回弹","scenes":["hit","landing"],"cue":"接触或落地伴随强瞬态","method":"急推后小幅衰减回弹","avoid":"轻声段、重复击打少用","check":"看接触帧和回弹是否遮住表情","mode":"motion","reverse":false},
+  {"id":"whip","name":"横甩","scenes":["run","chase"],"cue":"追逐或画外冲出","method":"左右偏移与离场速度联动","avoid":"相邻镜头方向冲突时禁用","check":"查左右动线与边界","mode":"motion","reverse":false},
+  {"id":"freeze","name":"瞬停","scenes":["hit","landing","pose"],"cue":"接触点后短暂留空","method":"短停一个姿态，镜头继续推","avoid":"长停、口型或动作未达峰时避开","check":"看停留是否像卡顿","mode":"motion","reverse":false},
+  {"id":"reverse","name":"整段倒放","scenes":["turn","spin","reach"],"cue":"指定回忆或动作反向","method":"全段源时间递减","avoid":"未确认可逆时不用","check":"核对首尾和硬切","mode":"motion","reverse":true},
+  {"id":"iris","name":"瞳孔穿越","scenes":["eye"],"cue":"前镜收进后镜眼部","method":"需两镜、逐镜眼位、前景遮罩和缩放合成","avoid":"单镜与遮挡眼部降为缓推","check":"检查瞳孔中心、边缘和下一镜起点","mode":"composite","reverse":false},
+  {"id":"wipe","name":"前景遮挡切换","scenes":["run","chase","turn"],"cue":"身体或物体横穿画面","method":"下一镜主体分割后叠在前一镜尾部","avoid":"轮廓不稳或穿帮时改硬切","check":"检查发丝与轮廓","mode":"composite","reverse":false},
+  {"id":"relay","name":"跨人物动作接剪","scenes":["relay"],"cue":"相邻节拍换人，动作沿同一方向继续","method":"同景别匹配眼线、手势或步点，统一位置和比例，按动作阶段硬切","avoid":"手别、运动方向或姿态冲突时换源，不跨人物插帧","check":"查看切点前后四帧，下一镜继续上一个动作且锚点连续","mode":"motion","reverse":false}
+]

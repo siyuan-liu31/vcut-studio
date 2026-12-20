@@ -1,6 +1,6 @@
 # VCut 参考调色
 
-VCut Studio v0.6.0 · [下载程序与校验值](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0) · [模型安装](#安装可选模型) · [处理阶段](#两个阶段)
+VCut Studio v0.7.0 · [下载程序与校验值](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0) · [模型安装](#安装可选模型) · [处理阶段](#两个阶段)
 
 ## 安装与升级
 

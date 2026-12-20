@@ -4,13 +4,28 @@
 
 **用一张截图找回原片，剪出想要的几秒。** VCut 在本地索引视频，支持按画面、文件名、目录和标签找镜头。原片留在原位。
 
-**[下载 VCut v0.6.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
+**[下载 VCut v0.7.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
 
-**v0.6.0 · 把一条参考片的色调带到下一条视频。** 从自己的视频建立风格，换素材时自动重新分镜匹配。支持本地多强度预览、拖动分屏和保存参数。　[风格库安装与使用](docs/color.md#本机调色风格库) · [视觉模型与参考缓存](docs/color.md#视觉匹配)
+**v0.7.0 · 同一个转身，试两种节奏。** 先预览动作回卷和镜头拉远，确认落点后再从原片补帧。新增[特效规划](docs/effects.md)、[参考运镜](docs/motion.md)和[画面修复](docs/repair.md)。
 
-**本地去字幕和水印（源码版）**　v0.6.0 安装包尚未包含此功能。用 `vcut repair subtitles input.mp4 clean.mp4 --run` 自动去对白，换成 watermark 去角标，both 同时处理。默认按镜头选择修复方式，支持 --model 手动指定和 --low-memory 降低显存占用。省略 --run 预检。见[使用方法和模型安装](docs/repair.md)与[去水印和字幕 Skill](skills/remove-video-watermark/SKILL.md)。
+**把一条参考片的色调带到下一条视频。** 从自己的视频建立风格，换素材时自动重新分镜匹配。支持本地多强度预览、拖动分屏和保存参数。　[风格库安装与使用](docs/color.md#本机调色风格库) · [视觉模型与参考缓存](docs/color.md#视觉匹配)
+
+**本地去字幕和水印**　自动检测使用 macOS Vision，其他平台可指定 `--roi`。用 `vcut repair subtitles input.mp4 clean.mp4 --run` 自动去对白，换成 watermark 去角标，both 同时处理。默认按镜头选择修复方式，支持 --model 手动指定和 --low-memory 降低显存占用。省略 --run 预检。见[使用方法和模型安装](docs/repair.md)与[去水印和字幕 Skill](skills/remove-video-watermark/SKILL.md)。
 
 **本地动漫引擎**　[安装模型与使用说明](docs/anime.md) · RIFE 4.26 补帧 → AnimeVideo V3 超分到 4K。模型另装，支持离线处理。
+
+## 回放和变速运镜
+
+先用 `vcut fx list` 浏览[特效池](docs/effects.md)。准备一个干净单镜 shot.mp4，安装 FFmpeg 和[动漫引擎的 Python 环境](docs/anime.md)。下面两段静音预览使用同一原片、相同帧数，`--draft` 仅选取最近帧，无需模型权重。
+
+```sh
+vcut interpolate shot.mp4 settle.mp4 --engine anime --curve fast-slow --frames 60 --fps 60 --mute --draft --run
+vcut interpolate shot.mp4 rewind.mp4 --engine anime --motion microwave+pull --frames 60 --fps 60 --mute --draft --run
+```
+
+用 `vcut motion analyze reference.mp4 --output motion.json --run` 查看参考动作。用 `vcut fx plan audio.wav --output cues --fps 60 --run` 检查已有音轨的起音候选。指定镜头表后可生成单镜曲线，瞳孔穿越、前景遮挡仍需另外合成。
+
+确认后用同一原始选段、帧率和曲线移除 `--draft`，按需补帧，切勿把预览片作为精修输入。见[动效示例、跟踪模型与自定义曲线](docs/motion.md)。
 
 ## 参考调色快速上手
 
@@ -176,7 +191,7 @@ vcut media cut ./Footage/IMG_0042.mp4 3:5,0:1 pick.mp4
 
 ## 给 Codex 使用
 
-从源码安装后运行 `vcut update --only skill --apply`，将内置的 `$vcut` Skill 安装到用户目录。新开 Codex 会话即可使用。若要连接剪映，请按[连接器说明](docs/integrations.md)准备剪映桌面版、Node.js 和 npm，另行执行 `vcut install --codex`。
+安装后运行 `vcut update --only skill --apply`，将内置的 `$vcut` Skill 安装到用户目录。新开 Codex 会话即可使用。若要连接剪映，请按[连接器说明](docs/integrations.md)准备剪映桌面版、Node.js 和 npm，另行执行 `vcut install --codex`。
 
 需要从参考片到成片的完整流程时，另装[AnimeFlow 漫剪 Skill](https://github.com/siyuan-liu31/animeflow#安装)。先审带滤镜和调色的粗剪，通过后再从干净镜头补帧、超分，最后回填调色并加字幕和特效。有变速时，可先用 `interpolate` 确认曲线，再从同一干净源片用 `enhance` 复用导出的映射表。两步均指定 `--engine anime`。预合成镜头按 1 倍速回填，勿再次变速。省略该选项时沿用原有 Topaz 与 SVFI 流程。
 

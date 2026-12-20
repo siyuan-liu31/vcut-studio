@@ -21,6 +21,9 @@ var animeWorker string
 type animeConfig struct {
 	Curve                                              string `json:",omitempty"`
 	positions                                          []float64
+	Motion                                             *motionPlan `json:",omitempty"`
+	Bidirectional, Draft                               bool
+	motionData                                         []byte
 	Operation                                          string
 	Style                                              string
 	Strength                                           int
@@ -123,6 +126,9 @@ func planAnimeWithTiming(op, style, strength, fps string, src clipStats, o retim
 	if math.IsNaN(target) || math.IsInf(target, 0) || target <= 0 || target > 240 {
 		return c, fmt.Errorf("目标帧率需要大于 0 且不超过 240 fps")
 	}
+	if o.reverse && o.curve == "" || o.draft && (!o.active() || op != "interpolate") {
+		return c, fmt.Errorf("--bidirectional 需要 CSV，--draft 需要 interpolate 和曲线或动效")
+	}
 	if !o.active() && target+0.000001 < src.FPS {
 		return c, fmt.Errorf("未变速时目标帧率不能低于源帧率")
 	}
@@ -132,17 +138,77 @@ func planAnimeWithTiming(op, style, strength, fps string, src clipStats, o retim
 		if op != "interpolate" && op != "enhance" {
 			return c, fmt.Errorf("变速仅支持 interpolate 或 enhance")
 		}
-		mode, times, e := o.positions(input, src, target)
-		if e != nil {
-			return c, e
+		c.Draft = o.draft
+		var mode string
+		var times []float64
+		var e error
+		if o.speed != "" || o.curve != "" || o.frames != "" {
+			mode, times, e = o.positions(input, src, target)
+			if e != nil {
+				return c, e
+			}
+			if o.reverse && mode != "csv" {
+				return c, fmt.Errorf("--bidirectional 仅用于 CSV")
+			}
 		}
+		if o.motion != "" {
+			pts, err := sourceTimes(input)
+			if err != nil {
+				return c, err
+			}
+			n := c.Frames
+			if times != nil {
+				n = len(times)
+			}
+			p, err := readMotion(o.motion, n, len(pts))
+			if err != nil {
+				return c, err
+			}
+			if len(p.Time) > 0 && (o.speed != "" || o.curve != "") || times != nil && p.Frames != n {
+				return c, fmt.Errorf("动效时间曲线或帧数冲突")
+			}
+			if len(p.Time) > 0 {
+				mode = "motion"
+				times = p.Time.sample(p.Frames, 0, 0)
+				for i, t := range times {
+					j := int(t)
+					times[i] = pts[j] + (t-float64(j))*(pts[min(j+1, len(pts)-1)]-pts[j])
+				}
+			} else if times == nil {
+				mode = "linear"
+				times = make([]float64, p.Frames)
+				for i := range times {
+					times[i] = float64(i) * src.Seconds / float64(p.Frames)
+				}
+			}
+			c.motionData, err = json.Marshal(struct {
+				Plan   motionPlan
+				Camera []cameraFrame
+				Home   string
+			}{p, p.camera(), motionHome()})
+			if err != nil {
+				return c, err
+			}
+			p.Time = nil
+			p.Zoom = nil
+			p.X = nil
+			p.Y = nil
+			p.Rotation = nil
+			p.Cuts = nil
+			c.Motion = &p
+		}
+		c.Bidirectional = !slices.IsSorted(times)
 		c.Curve, c.positions, c.Frames = mode, times, len(times)
 	}
 	if c.Frames < 1 {
 		return c, fmt.Errorf("选段过短")
 	}
 	if o.active() || target > src.FPS+0.000001 && op != "upscale" && op != "resize" {
-		c.Stages = append(c.Stages, "RIFE 4.26")
+		if c.Draft {
+			c.Stages = append(c.Stages, "nearest")
+		} else {
+			c.Stages = append(c.Stages, "RIFE 4.26")
+		}
 	} else if op == "interpolate" {
 		return c, fmt.Errorf("仅补帧时目标帧率必须高于输入")
 	}
@@ -162,6 +228,12 @@ func planAnimeWithTiming(op, style, strength, fps string, src clipStats, o retim
 		}
 	} else if scale != 1 {
 		c.Stages = append(c.Stages, "Lanczos")
+	}
+	if c.Motion != nil && (c.Motion.Track == "eye" || c.Motion.Track == "face") && !regular(filepath.Join(motionHome(), "yunet.onnx")) {
+		return c, fmt.Errorf("缺少人脸与眼睛跟踪模型 yunet.onnx，见 docs/motion.md")
+	}
+	if c.Motion != nil {
+		c.Stages = append(c.Stages, "camera")
 	}
 	if c.ContentWidth != c.Width || c.ContentHeight != c.Height {
 		c.Stages = append(c.Stages, "center pad")
@@ -203,6 +275,16 @@ func runAnime(c animeConfig, info clipStats, input, dest string, run, keep bool)
 			return fail(6, "E_FILE", err)
 		}
 	}
+	if c.Motion != nil || c.Bidirectional || c.Draft || (c.Style == "2d" && slices.Contains(c.Stages, "RIFE 4.26")) {
+		if err = os.WriteFile(filepath.Join(work, "motion_worker.py"), []byte(motionWorker), 0600); err != nil {
+			return fail(6, "E_FILE", err)
+		}
+		if c.Motion != nil {
+			if err = os.WriteFile(filepath.Join(work, "motion.json"), c.motionData, 0600); err != nil {
+				return fail(6, "E_FILE", err)
+			}
+		}
+	}
 	data, err := json.Marshal(c)
 	if err != nil {
 		return fail(2, "E_USAGE", err)
@@ -210,6 +292,14 @@ func runAnime(c animeConfig, info clipStats, input, dest string, run, keep bool)
 	path := filepath.Join(work, "anime.mp4")
 	start := time.Now()
 	if err = engineProcess(animeCmd("render", string(data), input, path), filepath.Join(work, "anime.log")); err != nil {
+		if c.Motion != nil || c.Bidirectional || c.Draft {
+			log, _ := os.ReadFile(filepath.Join(work, "anime.log"))
+			for key, msg := range map[string]string{"Reverse motion crosses a cut": "倒放跨越切点，请先按单镜裁切", "Install pinned yunet.onnx": "人脸检测模型不存在或校验失败", "Replay exceeds": "回放缓存超过 8 GiB，请缩短选段"} {
+				if strings.Contains(string(log), key) {
+					return fail(11, "E_MEDIA", fmt.Errorf("%s", msg))
+				}
+			}
+		}
 		return fail(11, "E_MEDIA", fmt.Errorf("本地动漫处理失败，见 anime.log: %w", err))
 	}
 	report["elapsedSeconds"] = time.Since(start).Seconds()

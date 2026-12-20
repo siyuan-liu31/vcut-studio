@@ -13,6 +13,8 @@ const overview = `VCut Studio · 视频剪辑与生成
   plugins | deps | media probe / frame / cut | hf lint / check / timeline / render
   color analyze / match / preview / apply / lut / style  参考调色与风格库
   repair subtitles / watermark / both  自动去字幕、角标或同时处理，另有 ocr / fill / colors
+  fx list / plan  特效池、音轨起音与逐镜动效设计
+  motion analyze   参考运动、切镜与回放识别
   upscale | interpolate | enhance (动漫用 --engine anime，旧流程用 Topaz / SVFI)
   captions presets / apply  本机个人字幕预设
   doctor | project list / state / open / create
@@ -87,6 +89,19 @@ vcut repair colors 原片 成片   对比视频流色彩标签，查看 differen
 vcut repair fill 原帧.png 剩余遮罩.png 输出.png [--run]
 支持同名 PNG 目录。灰度值 >=128 的区域用本地 LaMa 补绘，先借帧再提供剩余遮罩。
 默认预检，不覆盖。预检看 modelStatus，成片看 modelCounts 和 modelRanges。检查 vcut deps repair ocr lama，选装 vcut deps sttn raft。见 docs/repair.md。`,
+	"fx": `vcut fx list
+vcut fx plan 音轨或视频 --output 新目录 [--fps 60] [--shots 镜头表.json] [--run]
+不用镜头表时只给出音轨起音、选镜意图和候选效果。默认预检，--run 才写入。
+镜头表为数组，start/end 是全片帧区间，source 是单镜路径，scene 参见 list。
+reversible 显式允许倒放，compact 可选合并邻近重复画面。见 docs/effects.md。`,
+	"motion": `vcut motion analyze 参考.mp4 --output 运动.json [--rotate none|ccw|cw] [--run]
+只分析画面，输出切点、各镜头相对速度和反向重放候选。最多 18000 帧。
+vcut interpolate 输入.mp4 预览.mp4 --engine anime --motion microwave --frames 49 --fps 60 --draft --run
+--motion 可用 microwave / pingpong / reverse / freeze / punch / spin / push / pull / whip / push-pull 或 JSON。
+回放与运镜可组合为 --motion microwave+pull，运镜也可搭配 --curve fast-slow。
+自定义 time、x、y、zoom、rotation 支持独立贝塞尔手柄。track 可选 auto / face / eye / subject / none。
+CSV 映射含倒放时加 --bidirectional。每镜单独回放，spin 可用于已拼接的两镜。
+默认预检，含音轨加 --mute。正式渲染省略 --draft，可换 enhance。详见 docs/motion.md。`,
 	"enhance": `vcut enhance 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--strength 0..100] [--fps 60]
 vcut interpolate 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--fps 60000/1001]
 vcut upscale 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--strength 0..100]
@@ -101,7 +116,9 @@ vcut deps anime 检查离线模型和依赖。设置 VCUT_ANIME_HOME，见 docs/
   --speed 0.5   匀速慢放，2 表示两倍速。与 --curve、--frames 互斥。
   --curve fast-slow | slow-fast | fast-slow-fast | linear   可配 --frames 26 固定帧数
   --curve points.csv   表头 output_frame,source_frame 或 output_frame,source_seconds
-成片帧从 0 严格递增，末点包含在内并决定长度。源位置可重复定格，不能倒退。每镜单独处理。
+成片帧从 0 严格递增，末点包含在内并决定长度。源位置可重复定格，倒退需显式 --bidirectional。
+  --motion microwave|pingpong|reverse|freeze|punch|spin|push|pull|whip|push-pull|方案.json  见 vcut help motion
+  --draft 在 interpolate 中按最近帧预览动效或曲线，不补帧。
 例  vcut interpolate in.mp4 out.mp4 --engine anime --style 2d --curve fast-slow --frames 26 --fps 60
 --run 另存静音 MP4 和 <输出.mp4>.curve.csv。两者均不覆盖。不会写入剪映曲线。
 
@@ -239,7 +256,7 @@ func help(args []string) int {
 	}
 	if k == "all" {
 		fmt.Println(overview)
-		for _, n := range strings.Fields("index find similar tag plugins deps quark media repair color enhance hf install update project ai task preview export mcp captions legacy libtv errors") {
+		for _, n := range strings.Fields("index find similar tag plugins deps quark media repair color motion fx enhance hf install update project ai task preview export mcp captions legacy libtv errors") {
 			fmt.Println("\n" + pages[n])
 		}
 		fmt.Println(generic)

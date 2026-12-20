@@ -1,6 +1,6 @@
 # 本地视频去字幕与水印
 
-先用 `vcut help repair` 检查当前程序。v0.6.0 安装包尚无此命令，可在仓库根目录按 README 从源码构建。自动找字依赖 macOS Vision 和 Swift。其他平台可手动指定 `--roi`，并安装 [Python 环境](#可选的-big-lama)。使用 `--method spatial` 可在该环境中做局部插值，无需模型权重。
+先用 `vcut help repair` 检查当前程序。请使用 v0.7.0 或更新版本。自动找字依赖 macOS Vision 和 Swift。其他平台可手动指定 `--roi`，并安装 [Python 环境](#可选的-big-lama)。使用 `--method spatial` 可在该环境中做局部插值，无需模型权重。
 
 ## 配合 Codex
 

@@ -112,6 +112,9 @@ func enhance(a []string) int {
 	strength := f.String("strength", "", "")
 	fps := f.String("fps", "", "")
 	var timing retimeOptions
+	f.StringVar(&timing.motion, "motion", "", "")
+	f.BoolVar(&timing.reverse, "bidirectional", false, "")
+	f.BoolVar(&timing.draft, "draft", false, "")
 	f.StringVar(&timing.curve, "curve", "", "")
 	f.StringVar(&timing.frames, "frames", "", "")
 	f.StringVar(&timing.speed, "speed", "", "")
@@ -121,10 +124,10 @@ func enhance(a []string) int {
 	wrongFlag := *engine != "legacy" && *engine != "anime"
 	f.Visit(func(v *flag.Flag) {
 		if *engine == "anime" {
-			if contains("svfi-preset topaz-preset", v.Name) || op == "upscale" && contains("fps speed curve frames", v.Name) || op == "interpolate" && v.Name == "strength" || v.Value.String() == "" {
+			if contains("svfi-preset topaz-preset", v.Name) || op == "upscale" && contains("fps speed curve frames motion bidirectional draft", v.Name) || op == "interpolate" && v.Name == "strength" || op != "interpolate" && v.Name == "draft" || v.Value.String() == "" {
 				wrongFlag = true
 			}
-		} else if contains("fps style strength speed curve frames", v.Name) {
+		} else if contains("fps style strength speed curve frames motion bidirectional draft", v.Name) {
 			wrongFlag = true
 		}
 		if op == "upscale" && v.Name == "svfi-preset" || op == "interpolate" && v.Name == "topaz-preset" {

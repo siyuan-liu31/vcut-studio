@@ -4,9 +4,11 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.6.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0)** · macOS / Windows / Linux
+**[VCut v0.7.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0)** · macOS / Windows / Linux
 
-**v0.6.0 · 레퍼런스 영상의 색감을 다른 영상에도 적용하세요.** 스타일을 로컬에 저장하고 강도를 비교할 수 있습니다. 영상이 바뀌면 장면마다 다시 매칭합니다.　[스타일 설치 방법](docs/color.md#本机调色风格库) · [선택적 시각 모델](docs/color.md#安装可选模型)
+**v0.7.0** · 프레임 보간 전에 속도 변화와 역재생을 미리 확인하세요. 레퍼런스 영상의 움직임과 보유한 오디오로 효과를 계획하고 로컬에서 자막과 로고를 제거할 수 있습니다. [카메라](docs/motion.md) · [효과](docs/effects.md) · [복원](docs/repair.md)
+
+**레퍼런스 영상의 색감을 다른 영상에도 적용하세요.** 스타일을 로컬에 저장하고 강도를 비교할 수 있습니다. 영상이 바뀌면 장면마다 다시 매칭합니다.　[스타일 설치 방법](docs/color.md#本机调色风格库) · [선택적 시각 모델](docs/color.md#安装可选模型)
 
 [모델 설치 안내](docs/anime.md)에 따라 RIFE 4.26으로 프레임을 보간한 뒤 AnimeVideo V3로 4K까지 확대할 수 있습니다. 모델은 별도로 설치하세요. 기존 색인은 그대로 사용할 수 있습니다.
 

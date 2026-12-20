@@ -2,7 +2,7 @@
 
 从 **v0.5.0** 起，`--engine anime` 可以在本地先用 **RIFE 4.26** 补帧，再用 **AnimeVideo V3** 输出 4K。无需安装 Topaz 或 SVFI。基础检索与剪辑可以跳过本页。模型、Python 和 FFmpeg 需单独准备。安装完成后可离线渲染。
 
-[下载 VCut v0.6.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0) · [三组效果对比和耗时](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k) · [旧引擎](integrations.md#在-mac-上超分与补帧)
+[下载 VCut v0.7.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0) · [三组效果对比和耗时](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k) · [旧引擎](integrations.md#在-mac-上超分与补帧)
 
 ## 已经有模型？
 
@@ -107,7 +107,7 @@ vcut enhance shot.mp4 final.mp4 --engine anime --style 2d --curve preview.mp4.cu
 
 - `--speed` 是正倍率，2 为二倍速，0.5 为半速。时长按输出帧率取整。不能与其他变速参数混用。
 - `--frames` 单用时将整段等速调整到指定帧数。也可搭配 `--curve linear`、`fast-slow`、`slow-fast`、`fast-slow-fast`。后三种分别为先快后慢、先慢后快、两端快中间慢，对齐首尾实际源帧。不指定帧数时按原时长取整。
-- `--curve points.csv` 可按动作锁定落点。用 UTF-8 两列表格，第一列成片帧从 0 严格递增，末帧也输出，不再传 `--frames`。第二列用 `source_frame` 指定从 0 开始的源帧，可带小数，或用 `source_seconds` 指定相对第一帧的秒数，须小于片段时长。源位置只能前进或停留。单镜最多 250000 帧，输入表不超过 16 MiB。
+- `--curve points.csv` 可按动作锁定落点。用 UTF-8 两列表格，第一列成片帧从 0 严格递增，末帧也输出，不再传 `--frames`。第二列用 `source_frame` 指定从 0 开始的源帧，可带小数，或用 `source_seconds` 指定相对第一帧的秒数，须小于片段时长。默认源位置只能前进或停留。启用双向映射、回放或独立运镜见[动效说明](motion.md)。单镜最多 250000 帧，输入表不超过 16 MiB。
 
 例如以下 points.csv 使用从 0 开始的帧号。成片帧号 8 至 11 均取源帧 12，末帧取源帧 23，合计输出 26 帧。
 

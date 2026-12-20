@@ -149,16 +149,17 @@ def render(home, cfg, source, path):
     stages = cfg["Stages"] or []
     vfi = "RIFE 4.26" in stages
     sr = "AnimeVideo V3" in stages
-    if not vfi and (len(times) != cfg["Frames"] or
+    motion = cfg.get("Motion") or cfg.get("Bidirectional") or cfg.get("Draft")
+    if not vfi and not motion and (len(times) != cfg["Frames"] or
                     any(abs(i / float(rate) - t) > .002 for i, t in enumerate(times))):
         raise ValueError("Without interpolation, use a constant frame rate source")
     positions = None
     if cfg.get("Curve"):
         with (work / "curve.csv").open(encoding="utf-8", newline="") as f:
             positions = [float(row["source_seconds"]) for row in csv.DictReader(f)]
-        if (not vfi or len(positions) != cfg["Frames"]
+        if (not (vfi or cfg.get("Draft")) or len(positions) != cfg["Frames"]
                 or any(not math.isfinite(t) or t < 0 for t in positions)
-                or any(t > u for t, u in zip(positions, positions[1:]))):
+                or (not cfg.get("Bidirectional") and any(t > u for t, u in zip(positions, positions[1:])))):
             raise ValueError("Invalid time map")
     # Source-only sampling needs neither Torch startup nor a RIFE inference.
     interpolate = None
@@ -208,7 +209,25 @@ def render(home, cfg, source, path):
         def read():
             return np.frombuffer(reader.stdout.read(w*h*3), np.uint8).reshape(h, w, 3)
 
-        if not vfi:
+        if motion or (vfi and cfg["Style"] == "2d"):
+            import runpy
+            worker = runpy.run_path(str(work/"motion_worker.py"))
+
+        if motion:
+
+            def infer(a,b,f):
+                nonlocal interpolate
+                if interpolate is None:
+                    metrics["device"], interpolate, _ = models(cfg, home, work)
+                now = time.perf_counter()
+                frame = interpolate(a,b,f)
+                metrics["interpolationSeconds"] += time.perf_counter()-now
+                metrics["inserted"] += 1
+                return frame
+
+            worker["render_motion"](cfg, work, source, (w,h), times, positions, float(rate),
+                                    metrics, read, emit, finish, infer)
+        elif not vfi:
             for _ in times:
                 emit(finish(read()))
         else:
@@ -228,7 +247,7 @@ def render(home, cfg, source, path):
                     right = read()
                     other = thumb(right)
                     diff = cv.absdiff(small, other)
-                    if cfg["Style"] == "2d" and diff.mean() <= 1.05 and (diff > 14).mean() <= .018:
+                    if cfg["Style"] == "2d" and worker["near_duplicate"](diff):
                         metrics["skippedDuplicates"] += 1
                         continue
                     cut = diff.mean() > 55 and (diff > 30).mean() > .55
