@@ -4,9 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.5.2 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.2)** · macOS / Windows / Linux
+**[VCut v0.6.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0)** · macOS / Windows / Linux
 
-**v0.5.2 새 기능**　[속도 곡선을 미리 보고 같은 프레임 매핑으로 4K 출력](docs/anime.md#变速与逐帧取样). macOS에서는 [剪映 자막 프리셋을 오프라인 사본에 적용](docs/integrations.md#剪映个人字幕预设)할 수 있습니다.
+**v0.6.0 · 레퍼런스 영상의 색감을 다른 영상에도 적용하세요.** 스타일을 로컬에 저장하고 강도를 비교할 수 있습니다. 영상이 바뀌면 장면마다 다시 매칭합니다.　[스타일 설치 방법](docs/color.md#本机调色风格库) · [선택적 시각 모델](docs/color.md#安装可选模型)
 
 [모델 설치 안내](docs/anime.md)에 따라 RIFE 4.26으로 프레임을 보간한 뒤 AnimeVideo V3로 4K까지 확대할 수 있습니다. 모델은 별도로 설치하세요. 기존 색인은 그대로 사용할 수 있습니다.
 
@@ -17,6 +17,20 @@
 **오프라인 검색** · **Go 실행 파일 하나** · **JSON 출력** · **[MIT](LICENSE)**
 
 [설치](#소스에서-빌드) · [편집 예제](#2초짜리-영상부터-만들어-보기) · [Codex에서 사용](#codex로-사용하기) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
+
+## 색상 스타일 저장
+
+VCut과 FFmpeg를 설치하고 ref.mp4와 shot.mp4를 레퍼런스 영상과 원본 영상으로 바꾸세요. 기본 모드에는 모델이 필요 없습니다.
+
+```sh
+vcut deps color
+vcut color style save Night --reference ref.mp4 --run
+vcut color style list
+vcut color preview shot.mp4 --style Night --output review.html --run
+vcut color apply shot.mp4 --style Night --output graded.mp4 --run
+```
+
+처음에는 라이브러리가 비어 있습니다. `vcut color style default Night --run`으로 기본값을 설정하세요. 저장한 설정은 `vcut color style save MyLook --grade look.json --run`으로 가져옵니다. 시각 모델 설치 후 참조 영상 저장 시 `--vision full`을 추가하면 장면 내용과 구도도 비교합니다.
 
 ## 화질 비교
 

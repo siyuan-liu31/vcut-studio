@@ -4,9 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.5.2 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.2)** · macOS / Windows / Linux
+**[VCut v0.6.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0)** · macOS / Windows / Linux
 
-**v0.5.2 の新機能**　[速度カーブを確認し、同じフレーム対応表で 4K 出力](docs/anime.md#变速与逐帧取样)。macOS では[剪映の字幕プリセットをオフラインのコピーに適用](docs/integrations.md#剪映个人字幕预设)できます。
+**v0.6.0 · 参照動画の色を別の動画にも。** スタイルをローカルに保存し、強度を比較できます。素材を替えるとショットごとに再照合します。　[スタイルの導入](docs/color.md#本机调色风格库) · [任意の視覚モデル](docs/color.md#安装可选模型)
 
 [モデルの導入手順](docs/anime.md)に従って、RIFE 4.26 でフレームを補間し、AnimeVideo V3 で 4K に拡大できます。モデルは別途用意してください。既存の索引はそのまま使えます。
 
@@ -17,6 +17,20 @@ OS と CPU に合うファイルを選び、SHA256SUMS で検証してから展�
 **オフライン検索** · **Go 製の単一バイナリ** · **JSON 出力** · **[MIT](LICENSE)**
 
 [インストール](#ソースからビルド) · [編集を試す](#まずは-2-秒の動画を作ってみる) · [Codex で使う](#codex-で使う) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
+
+## 色調スタイルを保存する
+
+VCut と FFmpeg を用意し、ref.mp4 を参照動画、shot.mp4 を未調整の素材に置き換えます。基本機能にモデルは不要です。
+
+```sh
+vcut deps color
+vcut color style save Night --reference ref.mp4 --run
+vcut color style list
+vcut color preview shot.mp4 --style Night --output review.html --run
+vcut color apply shot.mp4 --style Night --output graded.mp4 --run
+```
+
+初期状態のライブラリは空です。`vcut color style default Night --run` で既定に設定できます。保存済みの設定は `vcut color style save MyLook --grade look.json --run` で読み込みます。視覚モデルを導入後、参照動画の保存時に `--vision full` を加えると内容と構図も考慮します。
 
 ## 画質の比較
 

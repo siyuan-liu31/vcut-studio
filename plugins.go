@@ -64,7 +64,9 @@ func upgradeHF(v string) error {
 }
 
 var features = map[string]string{
-	"anime": "ffmpeg ffprobe anime", "topaz": "ffprobe topaz", "svfi": "ffprobe svfi", "enhance": "ffprobe topaz svfi",
+	"vision": "ffmpeg ffprobe vision",
+	"color":  "ffmpeg ffprobe lut3d haldclut libx264 lutrgb gblur blend unsharp noise vignette lutyuv",
+	"anime":  "ffmpeg ffprobe anime", "topaz": "ffprobe topaz", "svfi": "ffprobe svfi", "enhance": "ffprobe topaz svfi",
 	"local": "", "visual": "ffmpeg ffprobe",
 	"clips": "python3 manjian", "asset": "assetctl", "quark": "node quarkclouddrive",
 	"editor": "node connector", "hf": "node22 hf ffmpeg ffprobe", "media": "ffmpeg ffprobe", "probe": "ffprobe",
@@ -74,6 +76,19 @@ var features = map[string]string{
 func requirement(name string) (bool, string) {
 	path := binary(name)
 	switch name {
+	case "haldclut":
+		detail, err := exec.Command("ffmpeg", "-hide_banner", "-h", "filter=haldclut").CombinedOutput()
+		_, sync, ok := strings.Cut(string(detail), "ts_sync_mode")
+		return err == nil && ok && contains(sync, "nearest"), "动态调色需要支持 haldclut 的 ts_sync_mode=nearest 的 FFmpeg"
+	case "lut3d", "libx264", "lutrgb", "gblur", "blend", "unsharp", "noise", "vignette", "lutyuv":
+		option := "-filters"
+		if name == "libx264" {
+			option = "-encoders"
+		}
+		output, e := exec.Command("ffmpeg", "-hide_banner", option).Output()
+		return e == nil && contains(string(output), name), "请安装含 " + name + " 的 FFmpeg"
+	case "vision":
+		return visionCheck()
 	case "anime":
 		return animeCheck("enhance")
 	case "topaz":

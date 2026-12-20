@@ -11,6 +11,7 @@ import (
 const overview = `VCut Studio · 视频剪辑与生成
   index 目录 | find [关键词] | tag 编号 | similar 编号或图片 | quark search 关键词
   plugins | deps | media probe / frame / cut | hf lint / check / timeline / render
+  color analyze / match / preview / apply / lut / style  参考调色与风格库
   upscale | interpolate | enhance (动漫用 --engine anime，旧流程用 Topaz / SVFI)
   captions presets / apply  本机个人字幕预设
   doctor | project list / state / open / create
@@ -65,7 +66,7 @@ quark  --parent 目录FID --type mix|video|album|doc|audio|dir|package|other|app
 例  vcut quark search 片头 --type video
 不下载、转存或分享。需要账号授权时交给官方 Skill。非空 notice.text 须原样展示。`,
 	"plugins": `vcut plugins  列出工具版本、缺失依赖和仅限 Codex 调用的能力。`,
-	"deps": `vcut deps [local|visual|anime|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
+	"deps": `vcut deps [local|visual|color|vision|anime|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
 按功能检查依赖，缺项返回 E_DEP 与安装建议。不会自动安装。
 例  vcut deps media hf`,
 	"enhance": `vcut enhance 输入.mp4 输出.mp4 --engine anime [--style 2d|3d|unknown] [--strength 0..100] [--fps 60]
@@ -95,6 +96,34 @@ macOS 本地，先 Topaz Video AI 7 Proteus v4 16:9 转 UHD H.264，再 SVFI OLS
 仅使用可信预设。默认读取 OLS/SVFI.ini，关闭 SVFI 超分后使用。保持 Steam 在线。
 vcut deps topaz svfi 检查程序。路径可设 VCUT_TOPAZ_DIR (.app/Contents)、VCUT_OLS_DIR、VCUT_SVFI_ROOT。
 不覆盖目标。失败查看 work 中的日志。例  vcut enhance a.mp4 b.mp4 --topaz-preset ./uhd.json --run`,
+	"color": `vcut color analyze 目标.mp4 [--samples 13]
+vcut color match 目标.mp4 --reference 参考.mp4 [--ref-range 2:4] [--output grade.json]
+vcut color preview 目标.mp4 --reference 参考.mp4 --variants 4 --output preview.html
+vcut color apply 目标.mp4 --grade grade.json --strength 75 --output graded.mp4
+vcut color apply 目标.mp4 --reference 参考.mp4 --output 自动.mp4 --run
+vcut color match 目标.mp4 --reference 参考.mp4 --static --output fixed.json --run
+vcut color lut fixed.json --output look.cube
+--reference 默认 --stage 2。阶段 1 全帧分析、代表帧匹配、镜内平滑。阶段 2 另加八色 HSL、分色和空间光效。
+可选 --vision semantic 增加 CLIP 匹配，--vision full 再比较构图和人物框，需 vcut deps vision。
+视觉模式按参考镜头联合选帧，--run 缓存参考特征，换目标自动复用。查看 reference.cache 和 cacheFile。
+VCUT_COLOR_CACHE 设为绝对目录可指定缓存位置，设为 off 停用。缓存不代替 --grade 参数。
+仅动态 --reference 可加 --vision。横置参考可加 --ref-rotate ccw 或 cw，仅用于视觉分析。v4 参数复用时自动读取模式。
+目标需恒帧率。--samples 控制检查、展示和固定取样。动态参考分析全部帧。
+动态 JSON v3 保留阶段和参考统计，复用时按目标重算。v2 保留旧自动算法。--static 固定映射 v1 可导出 LUT。
+默认只分析或预检，保存文件加 --run。输出必须是新文件。支持本地 SDR 视频与 PNG/JPEG 参考图。
+vcut color style list
+vcut color style save 名称 --grade 参数.json --run
+vcut color style save 名称 --reference 参考.mp4 --vision full --run
+vcut color style default [名称] [--run]
+vcut color style clear-default --run
+vcut color style remove 名称 --run
+vcut color apply 目标.mp4 --style 名称 --output 调色.mp4 --run
+preview、apply 可显式用 --reference 文件、--grade 参数文件、--preset anime-clear|cool|warm 或 --style 名称。
+参考片优先于同次指定的风格。不指定来源时使用本机默认风格，未设置或加 --no-style 时保留原色。
+风格库在 ~/.local/share/vcut/styles/。修改需 --run，清除默认不删风格。风格与缓存独立。
+--samples 1–32，参考视频可用 --ref-range 起始秒:结束秒。--strength 0–100，默认用参数文件值或 100。
+preview --variants 2–6，离线 HTML 显示不同混合强度，可保存 JSON。复用只需 --grade。
+apply 保持目标尺寸及帧率，复制目标音轨，--mute 可静音。不会使用参考片声音。见 docs/color.md。`,
 	"media": `vcut media probe 本地视频
 vcut media frame 输入.mp4 秒数 输出.png
 vcut media cut 输入.mp4 0:2.5,6:8 输出.mp4
@@ -192,7 +221,7 @@ func help(args []string) int {
 	}
 	if k == "all" {
 		fmt.Println(overview)
-		for _, n := range strings.Fields("index find similar tag plugins deps quark media enhance hf install update project ai task preview export mcp captions legacy libtv errors") {
+		for _, n := range strings.Fields("index find similar tag plugins deps quark media color enhance hf install update project ai task preview export mcp captions legacy libtv errors") {
 			fmt.Println("\n" + pages[n])
 		}
 		fmt.Println(generic)

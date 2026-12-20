@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VCut · 调色审片</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101216;color:#eef1f4;font:14px/1.55 system-ui,sans-serif;color-scheme:dark;--accent:#c1ef83}
+main{max-width:1590px;margin:auto;padding:22px clamp(14px,3vw,46px)}
+header,.bar,.cap,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+b{color:var(--accent);letter-spacing:2px;font-size:12px}h1{font-size:25px;margin:4px 0}button,select{border:1px solid #3a3e48;background:#20242b;border-radius:8px;padding:9px 13px;font:inherit;color:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}.active,#save{background:var(--accent);color:#15200e;border-color:var(--accent);font-weight:650}small,#meta,footer,.cap span{color:#a7afbf;font-size:13px}
+.bar{margin:14px 0}.line{justify-content:flex-start}input{accent-color:var(--accent);cursor:pointer}#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{border:1px solid #333941;background:#1c2026;border-radius:12px;overflow:hidden}.picked{border-color:var(--accent)}
+.cap{padding:9px 14px;font-weight:600}.box{overflow:hidden;position:relative;background:#090a0c}.box img{width:100%;height:100%;object-fit:contain;display:block}
+.card[data-i]{cursor:zoom-in}.card[data-i] img{transform-origin:var(--x,50%) var(--y,50%);transform:scale(var(--z,1))}
+#wipe{position:relative;overflow:hidden;max-height:64vh;background:#080a0c;cursor:ew-resize;touch-action:none;margin:0 auto;border-radius:10px}
+#wipe img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;user-select:none;pointer-events:none}
+#cut{position:absolute;height:100%;top:0;border-left:2px solid var(--accent)}#cut:after{content:"↔";position:absolute;top:48%;transform:translateX(-50%);background:var(--accent);color:#141a1a;border-radius:50%;padding:5px}
+#strip{display:flex;gap:6px;overflow:auto;margin:14px 0}#strip button{padding:3px;border-radius:6px;min-width:68px;flex:1;font-size:11px}#strip img{width:100%;height:50px;object-fit:cover;display:block;border-radius:3px}
+footer{padding:12px 0;border-top:1px solid #2f343b}#position{width:min(37vw,360px)}[hidden]{display:none!important}
+@media(max-width:900px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cap{padding:7px;font-size:13px}#grid{gap:7px}.cap span{font-size:11px}button,select{padding:7px 9px}}
+@media(max-width:540px){main{padding:13px}h1{font-size:21px}.bar,.line{gap:6px}.cap{gap:2px}#position{width:43vw}#strip img{height:40px}}
+</style>
+<main>
+<header><div><b>VCUT　/　COLOR</b><h1>参考调色 · 同帧对比</h1><div id="meta"></div></div><div class="line"><button id="gridMode" class="active">并排</button><button id="splitMode">划屏对比</button><select aria-label="调色强度" id="amount"></select><button id="save">保存参数</button></div></header>
+<div class="bar"><div class="line"><button id="prev" aria-label="前一帧">‹</button><span id="clock"></span><input id="position" type="range" min="0" value="0" aria-label="目标片采样"><button id="next" aria-label="后一帧">›</button></div>
+<div class="line" id="reference"><label>显示参考帧 <select id="ref"></select></label><button id="rotate">旋转参考</button></div>
+<label id="zoomLabel">同步放大 <input id="zoom" type="range" min="1" max="3.5" step=".25" value="1"><span id="factor">1×</span></label></div>
+<section id="grid"></section>
+<section id="split" hidden><div class="cap">原片 <span>拖动分界线</span><strong id="right"></strong></div><div id="wipe"><img id="leftImg" alt="原片"><img id="rightImg" alt="调色后"><div id="cut"></div></div></section>
+<div id="strip"></div>
+<footer>上方时间为取样位置，切换参考帧只改变展示，不重算调色。点击调色画面查看分屏。保存参数会下载所选强度的 JSON，可在 4K 精修后复用。网页展示缩小的静帧，编码与 LUT 插值会带来细微差异。</footer>
+</main>
+<script>
+const data=/*SHOT_DATA*/;
+const $=id=>document.getElementById(id),{grade,strengths,rows,refs}=data;
+let frame=Math.floor(rows.length/2),variant=strengths.indexOf(grade.strength),split=false,angle=0,refIndex=Math.floor(refs.length/2);
+const time=t=>t.toFixed(2)+' s';
+$('meta').textContent=grade.version>=3?(grade.vision?(grade.vision.mode==='full'?'语义＋构图 · ':'语义 · '):'')+'全帧分析 · 阶段 '+grade.style.stage+' · '+grade.reference.length+' 张代表帧 · 复用时按新目标重算':grade.version===2?'自动调色 · 逐镜匹配、颜色保护、镜内平滑 · 保存后按新目标重新分析':'曝光 '+grade.exposure.toFixed(2)+' EV　·　对比度 '+grade.contrast.toFixed(2)+'　·　饱和度 '+grade.saturation.toFixed(2);
+if(data.styleName)$('meta').textContent='风格 · '+data.styleName+'　/　'+$('meta').textContent;
+$('position').max=rows.length-1;
+refs.forEach((f,j)=>$('ref').add(new Option(time(f.t),j)));$('reference').hidden=!refs.length;
+strengths.forEach((s,j)=>{$('amount').add(new Option(s+'%',j))});
+rows.forEach((f,j)=>{let b=document.createElement('button');b.innerHTML='<img alt="" src="'+f.images[0]+'">'+time(f.t);b.onclick=()=>show(j);$('strip').append(b)});
+function rotate(){let el=$('refImage');if(!el)return;let b=el.parentElement;el.style.transform='rotate('+angle+'deg)';let ratio=b.clientHeight/b.clientWidth;if(angle%180&&ratio){Object.assign(el.style,{position:'absolute',width:ratio*100+'%',height:100/ratio+'%',top:(1-1/ratio)*50+'%',left:(1-ratio)*50+'%'})}else el.style.cssText='transform:rotate('+angle+'deg)'}
+function show(i){
+ frame=(i+rows.length)%rows.length;let f=rows[frame];$('position').value=frame;$('clock').textContent=(frame+1)+' / '+rows.length+' · '+time(f.t);
+ $('amount').value=variant;$('ref').value=refIndex;$('right').textContent=strengths[variant]+'%';
+ $('grid').hidden=split;$('split').hidden=!split;$('reference').hidden=split||!refs.length;$('zoomLabel').hidden=split;
+ $('gridMode').classList.toggle('active',!split);$('splitMode').classList.toggle('active',split);
+ $('grid').replaceChildren();
+ function card(title,label,src,j){
+  let el=document.createElement('article');el.className='card'+(j===variant?' picked':'');
+  el.innerHTML='<div class="cap">'+title+'<span>'+label+'</span></div><div class="box"><img draggable="false" alt="'+title+'"></div>';
+  const img=el.querySelector('img');img.src=src;
+  if(j===-1){img.id='refImage'}else{el.dataset.i=j;el.onclick=()=>{if(j)variant=j;split=true;show(frame)};img.onload=()=>{if(img.isConnected){document.querySelectorAll('.box').forEach(b=>b.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight);rotate()}}}
+  $('grid').append(el)
+ }
+ if(refs.length)card('参考',time(refs[refIndex].t),refs[refIndex].image,-1);
+ f.images.forEach((src,j)=>card(j?strengths[j]+'%':'原片',j===variant?'已选':j?'调色':'未处理',src,j));
+ $('leftImg').onload=()=>{let r=$('leftImg').naturalWidth/$('leftImg').naturalHeight;$('wipe').style.aspectRatio=r;$('wipe').style.width='min(100%,'+64*r+'vh)'};
+ $('leftImg').src=f.images[0];$('rightImg').src=f.images[variant];
+ Array.from($('strip').children).forEach((b,j)=>b.classList.toggle('active',frame===j))
+}
+function move(e){const r=$('wipe').getBoundingClientRect(),x=Math.min(100,Math.max(0,100*(e.clientX-r.left)/r.width));$('rightImg').style.clipPath='inset(0 0 0 '+x+'%)';$('cut').style.left=x+'%'}
+$('rightImg').style.clipPath='inset(0 0 0 50%)';$('cut').style.left='50%';
+$('wipe').onpointerdown=e=>{$('wipe').setPointerCapture(e.pointerId);move(e)};$('wipe').onpointermove=e=>{if(e.buttons)move(e)};
+$('position').oninput=e=>show(+e.target.value);$('amount').onchange=e=>{variant=+e.target.value;show(frame)};
+$('prev').onclick=()=>show(frame-1);$('next').onclick=()=>show(frame+1);
+$('gridMode').onclick=()=>{split=false;show(frame)};$('splitMode').onclick=()=>{split=true;show(frame)};
+$('ref').onchange=e=>{refIndex=+e.target.value;show(frame)};$('rotate').onclick=()=>{angle-=90;rotate()};window.addEventListener('resize',rotate);
+$('zoom').oninput=e=>{$('grid').style.setProperty('--z',e.target.value);$('factor').textContent=e.target.value+'×'};
+$('grid').onpointermove=e=>{let b=e.target.closest('[data-i] .box');if(!b)return;let r=b.getBoundingClientRect();$('grid').style.setProperty('--x',100*(e.clientX-r.left)/r.width+'%');$('grid').style.setProperty('--y',100*(e.clientY-r.top)/r.height+'%')};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...grade,strength:strengths[variant]},null,2)],{type:'application/json'}));a.download='grade-'+strengths[variant]+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+show(frame)
+</script></html>

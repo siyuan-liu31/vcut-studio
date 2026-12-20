@@ -4,9 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[Download VCut v0.5.2](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.2)** · macOS / Windows / Linux
+**[Download VCut v0.6.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0)** · macOS / Windows / Linux
 
-**New in v0.5.2** · [Preview speed ramps and reuse the frame map for 4K](docs/anime.md#变速与逐帧取样). On macOS, [apply personal caption presets to offline copies](docs/integrations.md#剪映个人字幕预设).
+**New in v0.6.0 · Reuse the color of a reference clip.** Save a local look, compare strengths in a browser and rematch each shot when you change footage.　[Style library setup](docs/color.md#本机调色风格库) · [Optional visual matching](docs/color.md#安装可选模型)
 
 [Install the anime models](docs/anime.md) for offline RIFE 4.26 interpolation followed by AnimeVideo V3 upscaling to 4K. Install weights separately. Existing indexes remain compatible.
 
@@ -17,6 +17,20 @@ Search footage where it lives. Narrow the list by folder, filename or tag, match
 **Offline search** · **One Go binary** · **JSON output** · **[MIT](LICENSE)**
 
 [Install VCut](#build-from-source) · [Try an edit](#try-a-two-second-edit) · [Use with Codex](#with-codex) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md)
+
+## Save a local color style
+
+Install VCut and FFmpeg. Replace ref.mp4 and shot.mp4 with your reference and clean target. Basic matching needs no models.
+
+```sh
+vcut deps color
+vcut color style save Night --reference ref.mp4 --run
+vcut color style list
+vcut color preview shot.mp4 --style Night --output review.html --run
+vcut color apply shot.mp4 --style Night --output graded.mp4 --run
+```
+
+The library starts empty. Run `vcut color style default Night --run` to use Night when no source is specified. Import a saved recipe with `vcut color style save MyLook --grade look.json --run`. Add `--vision full` when saving a reference for optional semantic and composition matching.
 
 ## Before and after
 

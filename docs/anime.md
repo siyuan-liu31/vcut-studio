@@ -2,7 +2,7 @@
 
 从 **v0.5.0** 起，`--engine anime` 可以在本地先用 **RIFE 4.26** 补帧，再用 **AnimeVideo V3** 输出 4K。无需安装 Topaz 或 SVFI。基础检索与剪辑可以跳过本页。模型、Python 和 FFmpeg 需单独准备。安装完成后可离线渲染。
 
-[下载 VCut v0.5.2](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.2) · [三组效果对比和耗时](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k) · [旧引擎](integrations.md#在-mac-上超分与补帧)
+[下载 VCut v0.6.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0) · [三组效果对比和耗时](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k) · [旧引擎](integrations.md#在-mac-上超分与补帧)
 
 ## 已经有模型？
 

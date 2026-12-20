@@ -4,11 +4,25 @@
 
 **用一张截图找回原片，剪出想要的几秒。** VCut 在本地索引视频，支持按画面、文件名、目录和标签找镜头。原片留在原位。
 
-**[下载 VCut v0.5.2](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.2)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
+**[下载 VCut v0.6.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.6.0)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
 
-**v0.5.2 新增**　[按变速曲线补帧](docs/anime.md#变速与逐帧取样)，先看原尺寸预览，再复用同一份 CSV 输出 4K。macOS 还可[预检剪映个人字幕预设](docs/integrations.md#剪映个人字幕预设)，另存离线副本。
+**v0.6.0 · 把一条参考片的色调带到下一条视频。** 从自己的视频建立风格，换素材时自动重新分镜匹配。支持本地多强度预览、拖动分屏和保存参数。　[风格库安装与使用](docs/color.md#本机调色风格库) · [视觉模型与参考缓存](docs/color.md#视觉匹配)
 
 **本地动漫引擎**　[安装模型与使用说明](docs/anime.md) · RIFE 4.26 补帧 → AnimeVideo V3 超分到 4K。模型另装，支持离线处理。
+
+## 参考调色快速上手
+
+先安装 VCut 和 FFmpeg，在终端运行。把 ref.mp4 和 shot.mp4 换成你的参考片和目标片。基础模式无需额外模型。
+
+```sh
+vcut deps color
+vcut color style save Night --reference ref.mp4 --run
+vcut color style list
+vcut color preview shot.mp4 --style Night --output review.html --run
+vcut color apply shot.mp4 --style Night --output graded.mp4 --run
+```
+
+新装风格库为空。需要设为默认时运行 `vcut color style default Night --run`。以后省略 `--style Night` 就会自动加载。已有参数可用 `vcut color style save MyLook --grade look.json --run` 导入。可选 `--vision full` 在保存参考时联合语义、人物构图和色彩选帧。
 
 ## 画质对比
 

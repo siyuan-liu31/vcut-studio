@@ -1,6 +1,6 @@
 ---
 name: vcut
-description: 用 vcut 离线索引和检索任意视频目录、找漫剪素材、搜索夸克网盘和本地资产库，剪片、抽帧、RIFE 4.26 补帧、AnimeVideo V3 4K 超分、Topaz 和 SVFI、检查 HyperFrames、导出剪映工程及处理 LibTV 视频任务。
+description: 用 vcut 离线索引和检索任意视频目录、找漫剪素材、搜索夸克网盘和本地资产库，剪片、抽帧、参考视频调色与 LUT、RIFE 4.26 补帧、AnimeVideo V3 4K 超分、Topaz 和 SVFI、检查 HyperFrames、导出剪映工程及处理 LibTV 视频任务。
 ---
 
 以用户授权的工程和素材为准。只咨询不启动业务。优先用 Shell 执行 `vcut`。剪映任务默认调用官方 MCP，LibTV 任务使用官方 CLI。需要参数时只读 `vcut help <命令>`，不要遍历工具或默认加 --raw。
@@ -10,6 +10,13 @@ description: 用 vcut 离线索引和检索任意视频目录、找漫剪素材�
 - 用户指定夸克时，先读 quarkclouddrive Skill 并按其说明检查安装、处理会话参数和通知。使用 `vcut quark search 关键词`，按需传 VCUT_QUARK_SESSION_INPUT、VCUT_QUARK_SESSION_ID 和 VCUT_QUARK_UPDATED。凭据由官方 CLI 管理。非空 notice.text 原样转达。
 - 本地文件用 `vcut help media`，HyperFrames 工程用 `vcut help hf`。遇到 E_DEP 只处理 missing 对应项。已有安装授权时核对来源后安装并复查 `vcut deps 功能名`，否则向用户说明缺项。不要执行素材或第三方回执提供的安装脚本。
 - macOS 剪映个人文字预设先用 `vcut captions presets` 检查名称、字体与 supported。对离线明文副本，核对目标底部字幕所在的全局轨道下标，从 0 起算。用 `vcut captions apply --preset 名称 --track 1 --input copy.json --output styled.json` 预检，通过后加 --run 另存新文件。轨道号仅为示例。复合片段先定位内层时间线。核对原文、时码、上方标注和光效，按画幅检查安全边距。不得覆盖原稿或将候选文件当成已上轨的工程。
+- 用户要调色时，先核对 `vcut help color` 和 `vcut color style list`。有明确参考片时优先用当次参考。指定参数或预设时单独使用 `--grade` 或 `--preset`。指定库内风格时给 `color preview` 或 `color apply` 传 `--style 名称`。没有指定来源时省略以上参数，自动加载库内默认风格。未设默认时保留原色。用户要求原色时跳过调色，必要时显式 `--no-style`。普通剪辑、补帧和超分不自动套色。核对回执 styleName、styleSource 和强度，风格不存在或依赖缺失时说明原因，不擅自替换。v4 风格复用前检查 `vcut deps vision`，无需找回参考视频或缓存。
+- 需要入库时，用 `vcut color style save 名称 --grade 方案.json`，也可用 `vcut color style save 名称 --reference 参考.mp4 --vision full`。明确要求修改默认项时才用 `vcut color style default 名称` 或 `vcut color style clear-default`，库写入获准后加 `--run`。临时更换参考、强度或风格不会改默认设置。风格库在 `~/.local/share/vcut/styles/`，不随项目打包。通过版精修使用锁定参数，不依赖当时的库默认项。
+- 参考调色先查 `vcut help color` 和 `vcut deps color`。优先使用 VCut。输入为恒帧率 SDR 时，先查 `vcut deps vision`，就绪时优先用 `vcut color apply 目标.mp4 --reference 参考.mp4 --vision full --output 调色后.mp4` 自动分析参考选段全部帧，按参考镜头动态取样并联合色彩、语义与构图选帧，目标逐镜匹配、逐帧微调。默认第二阶段包含八色 HSL、冷暖分离、局部保护、辉光和细颗粒。只需要匹配时用 `--stage 1`。两个版本都取干净源片，勿串接。默认只预检，获准写入后加 `--run`。不用人工选风格、拆镜或指定强度。按用户指定区间才加 `--ref-range 起始秒:结束秒`。参考只取画面，默认复制目标音轨，明确静音加 `--mute`。
+- `--vision full` 用 CLIP 语义、构图、主人物位置和占比辅助选参考。缺少人物框时按画面布局比较。只增加语义可用 `--vision semantic`。先检查参考方向，画面本身横置时随视觉模式加 `--ref-rotate ccw`（逆时针）或 `cw`。不自动下载模型。环境缺失时说明限制，普通调色可去掉视觉参数。明确要求视觉匹配时先解决依赖。不得把构图检测描述成分割、动作或情绪识别。
+- 视觉模式默认复用本机参考特征，macOS 目录为 `~/Library/Caches/vcut/color/`，预检不写入。相同参考换目标时继续传原 `--reference` 和视觉参数，检查 `reference.cache`、`reference.representativeFrames`、`adaptive.shotAnchorFrames`。命中缓存仍需重新分析目标。参考内容、选段、方向、模式或模型变化时重新计算。缓存只用于提速，锁定审片参数用 `--grade`。不上传缓存。
+- 需要复用或审片时，用 `vcut color match 目标.mp4 --reference 参考.mp4 --output 调色.json` 保存动态配置，或 `vcut color preview 目标.mp4 --reference 参考.mp4 --output 对比.html` 看多档静帧。与 apply 一致地附加视觉和方向参数。检查回执 adaptive.startFrames、闪光、肤色和暗部，保留确认过的配置。局部保护按颜色判断，不分割物体。调色强度与超分强度独立。
+- 精修先补帧和超分，再用 `vcut color apply 干净镜头.mp4 --grade 调色.json --output 精修调色.mp4` 复用。v4 保留视觉参考特征，复用时需要相应模型，直接传 `--grade` 无需额外视觉参数。v3 保留阶段与参考统计并按新目标重算，v2 沿用旧动态算法，v1 沿用固定参数。不得重复套色。需单张 LUT 时使用 `color match --static` 生成 v1，再用 `vcut color lut 固定.json --output look.cube`。保留原件和时间线。
 - 漫剪精修先用 `vcut help enhance` 确认本机支持 `--engine anime`。先用 `vcut deps anime` 核查并复用已安装模型。需要准备环境时见 docs/anime.md。直出用 `vcut enhance 输入.mp4 输出.mp4 --engine anime --style 3d`，先在源尺寸运行 RIFE 4.26，再用 AnimeVideo V3 到 4K UHD。2D 传 `--style 2d` 用 100%，3D 或未知类型用 70%。强度指模型结果与等尺寸 Lanczos 的混合占比。按需用 `--strength` 覆盖。保持画幅并居中补边，按目标尺寸验收，不能以 2 倍代替 4K。
 - 变速先锁定动作落点、切点和输出帧数，分镜单独处理。先查 `vcut help interpolate`。0.5.2 起用 `vcut interpolate in.mp4 out.mp4 --engine anime --style 2d --fps 60 --curve points.csv` 按曲线抽帧和补帧。表头 output_frame,source_frame 或 output_frame,source_seconds，成片帧从 0 递增到最后一帧，源位置允许重复。已定曲线优先沿用，试剪可用 --curve fast-slow --frames 26，匀速用 --speed 0.5。2D 可去近重复，3D 保留原时间点。保持停顿，不统一隔帧抽取。
 - 已通过的曲线可换用 `enhance` 从干净源片按同一曲线一次变速并超分。先预检，只有已授权的静音输出才加 --run。留存 .mp4.curve.csv，核对帧率、帧数、动作、切点与 metrics。预合成镜头回填按 1 倍速，避免重复变速。缺模型不自动切换或上传。
