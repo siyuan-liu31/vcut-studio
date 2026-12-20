@@ -4,9 +4,11 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[Download VCut v0.5.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.0)** · macOS / Windows / Linux
+**[Download VCut v0.5.2](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.2)** · macOS / Windows / Linux
 
-**New in v0.5.0** · [Install the anime models](docs/anime.md) for offline RIFE 4.26 interpolation followed by AnimeVideo V3 upscaling to 4K. Install weights separately. Existing indexes remain compatible.
+**New in v0.5.2** · [Preview speed ramps and reuse the frame map for 4K](docs/anime.md#变速与逐帧取样). On macOS, [apply personal caption presets to offline copies](docs/integrations.md#剪映个人字幕预设).
+
+[Install the anime models](docs/anime.md) for offline RIFE 4.26 interpolation followed by AnimeVideo V3 upscaling to 4K. Install weights separately. Existing indexes remain compatible.
 
 Choose your OS and CPU, verify the archive against SHA256SUMS, then extract it. The binaries are unsigned. No Go installation is needed for prebuilt packages.
 

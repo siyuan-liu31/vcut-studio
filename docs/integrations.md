@@ -73,7 +73,7 @@ HyperFrames 使用 Node.js 22.19+，可通过 `vcut update --only hf --apply` �
 
 ## 剪映个人字幕预设
 
-本节需支持 `vcut captions presets` 的 0.5.1 或更新源码版，v0.5.0 安装包没有这两个子命令。macOS 本机可在剪映「文本 → 我的 → 个人预设」保存或查看样式。以下命令直接读取当前用户的 Text_V2 文件，离线执行，无需启动连接器。
+从 v0.5.2 起，正式安装包支持 `vcut captions presets` 和 `vcut captions apply`。macOS 本机可在剪映「文本 → 我的 → 个人预设」保存或查看样式。以下命令直接读取当前用户的 Text_V2 文件，离线执行，无需启动连接器。
 
 ```sh
 vcut captions presets

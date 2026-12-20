@@ -2,7 +2,7 @@
 
 从 **v0.5.0** 起，`--engine anime` 可以在本地先用 **RIFE 4.26** 补帧，再用 **AnimeVideo V3** 输出 4K。无需安装 Topaz 或 SVFI。基础检索与剪辑可以跳过本页。模型、Python 和 FFmpeg 需单独准备。安装完成后可离线渲染。
 
-[下载 VCut v0.5.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.0) · [三组效果对比和耗时](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k) · [旧引擎](integrations.md#在-mac-上超分与补帧)
+[下载 VCut v0.5.2](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.2) · [三组效果对比和耗时](https://github.com/siyuan-liu31/vcut-studio/tree/main/docs/benchmarks/anime-4k) · [旧引擎](integrations.md#在-mac-上超分与补帧)
 
 ## 已经有模型？
 
@@ -96,7 +96,7 @@ ffprobe -v error -show_entries stream=codec_type,width,height,avg_frame_rate,nb_
 
 ## 变速与逐帧取样
 
-本节需要包含 `--curve` 的 0.5.2 源码版。v0.5.0 下载包不含变速选项。`--engine anime` 的 `interpolate` 和 `enhance` 都支持变速。先用 `vcut help interpolate` 确认当前版本。输入为同一镜头的干净片段，按时间线明确指定输出帧率。前两行分别预检半速和定长变速。后两行演示复用同一映射表，先准备下方的 points.csv 和至少 24 帧的 shot.mp4。预检不会生成文件，须先在第三行加 `--run` 生成静音预览及 CSV，确认预览后才能运行第四行预检。确认静音输出后再加 `--run` 渲染 4K。
+本节需要 VCut v0.5.2 或更新版本。`--engine anime` 的 `interpolate` 和 `enhance` 都支持变速。先用 `vcut help interpolate` 确认当前版本。输入为同一镜头的干净片段，按时间线明确指定输出帧率。前两行分别预检半速和定长变速。后两行演示复用同一映射表，先准备下方的 points.csv 和至少 24 帧的 shot.mp4。预检不会生成文件，须先在第三行加 `--run` 生成静音预览及 CSV，确认预览后才能运行第四行预检。确认静音输出后再加 `--run` 渲染 4K。
 
 ```sh
 vcut interpolate shot.mp4 slow.mp4 --engine anime --speed 0.5 --fps 60

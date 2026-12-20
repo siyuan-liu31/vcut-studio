@@ -32,7 +32,7 @@ enhance.go 将显式 --engine anime 交给 anime.go。planAnime 计算补帧、4
 
 JSON 的 plan 标明各步及有效尺寸，metrics 记录调用帧数和耗时，elapsedSeconds 含进程启动和模型加载。与公开报告的预热数据分开。测试见 anime_test.go，实机用短片分别检查 deps、预检、渲染、ffprobe 与完整解码。tools/install_anime.py 校验上游原始 ZIP 和 PTH，按白名单安装。更换模型版本须同时核对安装器和 worker 的哈希、[安装指南](anime.md)及各平台包。环境变量、受支持的模型文件与命令见 [集成文档](integrations.md#本地动漫补帧与-4k-超分)。
 
-## 0.5.1 本地个人字幕预设
+## 0.5.2 本地个人字幕预设
 
 main.go 优先分发 captions presets 和 captions apply，其他字幕子命令沿用旧入口。captions.go 读取 macOS 剪映 Text_V2 v6 的受支持样式，检查本机字体及光效资源。对可读副本的指定底部字幕轨更新富文本和变换，保留兼容描边字段，使用 json.Number 保留大整数。默认预检，--run 仅用硬链接另存到剪映用户目录之外。无联网、原地修改或递归处理复合片段。范围见 [集成说明](integrations.md#剪映个人字幕预设)。captions_test.go 仅使用合成数据。
 

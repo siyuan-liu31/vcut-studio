@@ -4,9 +4,11 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.5.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.0)** · macOS / Windows / Linux
+**[VCut v0.5.2 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.5.2)** · macOS / Windows / Linux
 
-**v0.5.0 の新機能**　[モデルの導入手順](docs/anime.md)に従って、RIFE 4.26 でフレームを補間し、AnimeVideo V3 で 4K に拡大できます。モデルは別途用意してください。既存の索引はそのまま使えます。
+**v0.5.2 の新機能**　[速度カーブを確認し、同じフレーム対応表で 4K 出力](docs/anime.md#变速与逐帧取样)。macOS では[剪映の字幕プリセットをオフラインのコピーに適用](docs/integrations.md#剪映个人字幕预设)できます。
+
+[モデルの導入手順](docs/anime.md)に従って、RIFE 4.26 でフレームを補間し、AnimeVideo V3 で 4K に拡大できます。モデルは別途用意してください。既存の索引はそのまま使えます。
 
 OS と CPU に合うファイルを選び、SHA256SUMS で検証してから展開します。バイナリは未署名です。ビルド済みのパッケージを使う場合、Go は不要です。
 
