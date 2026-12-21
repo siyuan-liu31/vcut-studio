@@ -3,12 +3,25 @@
 import json
 import subprocess as sp
 import sys
+from bisect import bisect_right
 from pathlib import Path
 
 import cv2 as cv
 import numpy as np
 
 import motion_worker as motion
+
+# Allow round-off in normalized landmark arithmetic, well below track precision.
+RELAY_EPS = 1e-12
+
+
+def compact_pivot(keys, frame):
+    """A retained drawing covers every original frame up to the next key."""
+    i = bisect_right(keys, frame) - 1
+    # Interpolate only across a change between adjacent original frames.
+    if i + 1 < len(keys):
+        return i + max(0.0, frame - (keys[i + 1] - 1))
+    return i
 
 
 def spring(t, weight=0.62):
@@ -288,7 +301,9 @@ def relay(n, anchors, targets, limit=2.8):
         a, b = (v[0] * (1 - u) + v[1] * u for v in (src, dst))
         z = b[2] / a[2]
         offset = a[:2] - 0.5 - (b[:2] - 0.5) / z
-        if not 1 <= z <= limit or np.max(abs(offset)) + 0.5 / z > 0.50001:
+        if not 1 - RELAY_EPS <= z <= limit + RELAY_EPS:
+            return None
+        if np.max(abs(offset)) + 0.5 / z > 0.50001:
             return None
         for key, v in zip(result, (*offset, z)):
             result[key].append([j, round(float(v), 6)])
@@ -364,10 +379,18 @@ def design(
     elif fx == "reverse":
         pos = end - pos
     elif fx in ("recoil", "freeze"):
-        m = np.clip(impact / last, 0.18, 0.7)
+        # Keep the hit on the requested frame. Reserve at least one interval
+        # each for the hold / reversal and for forward motion afterwards.
+        remaining = last - impact
+        if remaining < 2:
+            return None
+        duration = min(max(1, round(last * 0.17)), remaining // 2)
         ang = 0.58 if fx == "freeze" else 0.77
         back = ang if fx == "freeze" else 0.47
-        pos = end * np.interp(t, [0, m, m + 0.17, 1], [0, ang, back, 1])
+        pos = end * np.interp(
+            np.arange(n), [0, impact, impact + duration, last], [0, ang, back, 1]
+        )
+        m = impact / last
         z += s * (0.13 * t + 0.10 * np.exp(-0.5 * ((t - m) / 0.065) ** 2))
     elif fx == "punch":
         plan.update(overshoot=0.04 * s, shake=0.012 * s)
@@ -518,17 +541,15 @@ def plan(audio, manifest, folder, fps, cards):
                     step = np.subtract(
                         row["targets"][0], report["shots"][-2]["targets"][1]
                     )
-                    if np.max(abs(step)) > 0.045:
+                    if np.max(abs(step)) > 0.045 + RELAY_EPS:
                         info.update(status="review", reason="前后镜目标锚点或比例跳变")
                         continue
-            if (
+            use_compact = (
                 row.get("compact")
                 and fx not in ("hold", "push", "pull")
                 and 4 <= len(q["keys"]) < count
-            ):
-                target = folder / (name + ".mp4")
-                compact(source, q["keys"], target)
-                info["compactSource"] = target.name
+            )
+            if use_compact:
                 count = len(q["keys"])
             if (row.get("reverseFirst") or "amount" in row) and fx not in (
                 "mirror",
@@ -542,8 +563,8 @@ def plan(audio, manifest, folder, fps, cards):
             if "sourcePivot" in row:
                 if type(origin) not in (int, float) or not 0 < origin < q["frames"] - 1:
                     raise ValueError("sourcePivot 应指向原片段内部的姿态帧")
-                if "compactSource" in info:
-                    origin = float(np.interp(origin, q["keys"], np.arange(count)))
+                if use_compact:
+                    origin = compact_pivot(q["keys"], origin)
                 if not 0 < origin < count - 1 or fx not in (
                     "lift",
                     "orbit",
@@ -571,6 +592,16 @@ def plan(audio, manifest, folder, fps, cards):
                 origin,
                 row.get("amount"),
             )
+            if data is None:
+                info.update(
+                    status="review",
+                    reason="重音后需留至少两帧才能恢复前进，请延长镜头或调整重音",
+                )
+                continue
+            if use_compact:
+                target = folder / (name + ".mp4")
+                compact(source, q["keys"], target)
+                info["compactSource"] = target.name
             if fx == "relay":
                 data.update(tracks)
             info.update(

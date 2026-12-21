@@ -18,6 +18,12 @@ common += [
            'skills/remove-video-watermark/references/shot-repair.md',
            'skills/remove-video-watermark/scripts/check_seams.py',
 ]
+common += ['README.zh-CN.md', 'skills/vcut/SKILL.zh-CN.md',
+           'skills/remove-video-watermark/SKILL.zh-CN.md',
+           'skills/remove-video-watermark/references/restoration.zh-CN.md',
+           'skills/remove-video-watermark/references/shot-repair.zh-CN.md']
+common += [f'docs/{name}.en.md' for name in
+           ('anime', 'color', 'motion', 'effects', 'repair', 'integrations', 'local-index')]
 hashes = []
 for platform in ['darwin-arm64', 'darwin-amd64', 'windows-amd64', 'linux-amd64', 'linux-arm64', 'source']:
     name = f'vcut-{version}-{platform}'

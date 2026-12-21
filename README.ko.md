@@ -2,11 +2,11 @@
 
 **바닷가에서 찍은 그 장면, 파일 이름까지 기억해야 할까요?**
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.7.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0)** · macOS / Windows / Linux
+**[VCut v0.7.1 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.1)** · macOS / Windows / Linux
 
-**v0.7.0** · 프레임 보간 전에 속도 변화와 역재생을 미리 확인하세요. 레퍼런스 영상의 움직임과 보유한 오디오로 효과를 계획하고 로컬에서 자막과 로고를 제거할 수 있습니다. [카메라](docs/motion.md) · [효과](docs/effects.md) · [복원](docs/repair.md)
+**v0.7.1** · 프레임 보간 전에 속도 변화와 역재생을 미리 확인하세요. 레퍼런스 영상의 움직임과 보유한 오디오로 효과를 계획하고 로컬에서 자막과 로고를 제거할 수 있습니다. [카메라](docs/motion.md) · [효과](docs/effects.md) · [복원](docs/repair.md)
 
 **레퍼런스 영상의 색감을 다른 영상에도 적용하세요.** 스타일을 로컬에 저장하고 강도를 비교할 수 있습니다. 영상이 바뀌면 장면마다 다시 매칭합니다.　[스타일 설치 방법](docs/color.md#本机调色风格库) · [선택적 시각 모델](docs/color.md#安装可选模型)
 
@@ -55,7 +55,7 @@ vcut color apply shot.mp4 --style Night --output graded.mp4 --run
 
 ## 소스에서 빌드
 
-Git과 Go 1.27.5 이상이 필요합니다. 다음 명령은 macOS와 Linux용입니다. Windows에서는 `go build -trimpath -o vcut.exe .`로 빌드하고 `.\vcut.exe version`으로 확인하세요. [설치 안내](README.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
+Git과 Go 1.27.5 이상이 필요합니다. 다음 명령은 macOS와 Linux용입니다. Windows에서는 `go build -trimpath -o vcut.exe .`로 빌드하고 `.\vcut.exe version`으로 확인하세요. [설치 안내](README.zh-CN.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git

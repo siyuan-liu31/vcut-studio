@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.1 · 2026-12-21 · Beat timing and English guides
+
+- Freeze and recoil now honor the selected impact. Duplicate removal preserves the chosen pose. Match cuts accept exact scale and position limits. Review-only shots skip extraction.
+- English is the default README and skill language. Both skills keep Chinese guides. Added English setup, workflow and benchmark pages.
+
+- 修复 `fx plan` 的瞬停与短回拉偏离重音、合并重复帧后锁错姿态、动作接剪误拒临界缩放和锚点位移的问题。重音后空间不足时标记待复核，待复核镜头不再生成抽帧工作片。
+
 ## v0.7.0 · 2026-12-20 · 变速运镜、特效规划与画面修复
 
 - `motion analyze` 分析参考片切点、速度和反向候选。`fx list` 与 `fx plan` 可按已有音轨与单镜规划特效，区分可渲染曲线和待合成场景。

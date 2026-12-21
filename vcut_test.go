@@ -144,10 +144,25 @@ func TestSkill(t *testing.T) {
 	if _, e := syncSkill(true); e != nil {
 		t.Fatal(e)
 	}
-	p := filepath.Join(skillDir(), "SKILL.md")
-	os.WriteFile(p, []byte("mine"), 0644)
-	if _, e := syncSkill(true); e == nil {
-		t.Fatal("overwrote skill")
+	for _, name := range []string{"SKILL.md", "SKILL.zh-CN.md", "agents/openai.yaml"} {
+		path := filepath.Join(skillDir(), name)
+		got, err := os.ReadFile(path)
+		want, readErr := assets.ReadFile("skills/vcut/" + name)
+		if err != nil || readErr != nil || len(got) == 0 || string(got) != string(want) {
+			t.Fatalf("wrong installed file %s", name)
+		}
+		if err := os.WriteFile(path, []byte("mine"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := syncSkill(true); err == nil {
+			t.Fatalf("accepted local edit to %s", name)
+		}
+		if kept, err := os.ReadFile(path); err != nil || string(kept) != "mine" {
+			t.Fatalf("overwrote local edit to %s", name)
+		}
+		if err := os.WriteFile(path, want, 0644); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 func TestSummary(t *testing.T) {

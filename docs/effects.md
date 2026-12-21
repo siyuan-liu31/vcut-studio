@@ -25,7 +25,10 @@ vcut fx plan music.mp4 --shots shots.json --output pass01 --fps 60 --run
 
 - 单镜路径相对镜头表，按输出帧号左闭右开排列，可有间隔，不能重叠。每镜 5–3600 输出帧、2–1800 源帧，共至多 300 镜。源素材需事先裁好，规划会使用全部源时长。先确认语义、姿态、镜头和取景。场景枚举见 list 的 scenes。
 - 默认 auto 参考当前段起音、动作、近重复、切镜、上一效果选择。对白、无动作、弱声段优先保留。建议按实际动作修改选择。hold 仍按要求时长适配，含对白时保持原时长并额外校口型。短边不足 500 或缩略图细节弱会标 soft，降低自动推拉与旋转幅度。阈值用于预警，不能判断所有压缩损伤。
-- pivot 是镜内输出帧号，允许小数折返。lift、orbit、punch、whip 可用 sourcePivot 标出原片段某一内部姿态帧，与输出 impact 对齐。impact 为报告中的全片帧，动效 JSON 则为镜内帧。回卷需显式确认 reversible，两个 mirror 可设 reverseFirst 先倒后正，amount 控制缩放增量 0.02–0.55。mirror-in 中间推近，默认 0.18。mirror 中间拉远，两端近，默认 0.46。recoil 是短退再前进。direction 为 left 或 right。
+- pivot 是镜内输出帧号，从 0 开始。impact 在报告中使用全片帧号，在动效 JSON 中使用镜内帧号。
+- freeze 在 impact 开始停留，recoil 在 impact 转向短退，随后恢复前进。两者按整帧落点，靠近片尾时缩短停留或回拉。重音后不足两帧的镜头标记为 review，可延长镜头或调整 pivot。
+- lift、orbit、punch、whip 可用 sourcePivot 标出原片段内部的姿态帧，与输出 impact 对齐。启用 compact 时，同一组重复帧指向同一张保留画面。例如 keys 为 [0, 3, 6, 9] 时，原片第 5 帧对应压缩后的第 1 帧。若姿态落在压缩后的首尾画面，镜头标记为 review，可关闭 compact 或改选内部姿态。
+- 回卷需显式确认 reversible，两个 mirror 支持小数折返，可设 reverseFirst 先倒后正，amount 控制缩放增量 0.02–0.55。mirror-in 中间推近，默认 0.18。mirror 中间拉远，两端近，默认 0.46。direction 为 left 或 right。
 - compact 只在确认重复帧是机械重复的动作镜启用。计算相对上个保留画面的差异，按 keys 选出不同姿态，生成恒定 24 fps 的静音无损 H.264 工作片段。保留解码像素格式，编码器不支持时取消 compact 重新规划。该模式生成的文件可能较大，保留原片。会改变原来的停顿时长，故对白、设计停格、细碎发丝微动、HDR 素材不宜启用。不跨镜头补帧。先复核近重复和切点，尤其快速旋转与白闪。姿态不足时降低动作复杂度或换镜。
 
 ## 跨人物动作接剪

@@ -85,6 +85,103 @@ class Effects(unittest.TestCase):
         self.assertTrue((np.diff(curve) > 0).all())
         self.assertEqual(curve[-1], 100)
 
+    def test_impact_at_edges(self):
+        for effect in ("freeze", "recoil"):
+            for n in (5, 28, 60, 121):
+                for pivot in (1, 2, 4, n // 2, n - 6, n - 3):
+                    if not 1 <= pivot <= n - 3:
+                        continue
+                    with self.subTest(effect=effect, frames=n, pivot=pivot):
+                        m = fx.design(effect, n, 24, [], 1, False, pivot=pivot)
+                        pos = np.array(m["time"])[:, 1]
+                        self.assertEqual(m["impact"], pivot)
+                        self.assertEqual((pos[0], pos[-1]), (0, 23))
+                        delta = np.diff(pos)
+                        self.assertTrue(np.all(delta[:pivot] > 0))
+                        self.assertLessEqual(delta[pivot], 0)
+                        self.assertGreater(delta[-1], 0)
+                        if effect == "freeze":
+                            self.assertEqual(delta.min(), 0)
+                        else:
+                            self.assertLess(delta.min(), 0)
+
+    def plan_rows(self, rows):
+        import tempfile
+
+        analysis = dict(width=1280, height=720, detail=80, cuts=[],
+                        frames=15, keys=[0, 3, 6, 9, 12])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest = root / "shots.json"
+            manifest.write_text(json.dumps([
+                dict(start=i * 30, end=i * 30 + 30, source="input.mp4", **row)
+                for i, row in enumerate(rows)
+            ]))
+            (root / "input.mp4").touch()
+            with (
+                patch.object(fx, "onsets", return_value=(30 * len(rows), [])),
+                patch.object(fx, "inspect", return_value=analysis),
+                patch.object(fx, "compact") as extract,
+            ):
+                fx.plan(None, manifest, root, 60, self.cards.values())
+            shots = json.loads((root / "plan.json").read_text())["shots"]
+            self.assertEqual(extract.call_count, sum("compactSource" in s for s in shots))
+            for shot in shots:
+                if "motion" in shot:
+                    shot["data"] = json.loads((root / shot["motion"]).read_text())
+            return shots
+
+    def test_no_room_for_recovery(self):
+        shots = self.plan_rows([
+            dict(scene="hit", effect=effect, reversible=True, pivot=28, compact=True)
+            for effect in ("freeze", "recoil")
+        ])
+        for shot in shots:
+            self.assertEqual(shot["status"], "review")
+            self.assertNotIn("motion", shot)
+            self.assertNotIn("compactSource", shot)
+
+    def test_compact_pose_lock(self):
+        cases = [(3, 1), (4, 1), (4.5, 1), (5, 1), (5.5, 1.5), (6, 2)]
+        shots = self.plan_rows([
+            dict(scene="lift", effect="lift", compact=True, pivot=15, sourcePivot=p)
+            for p, _ in cases
+        ])
+        for shot, (source, expected) in zip(shots, cases):
+            with self.subTest(source=source):
+                self.assertEqual(shot["impact"], shot["start"] + 15)
+                self.assertIn("compactSource", shot)
+                self.assertEqual(shot["data"]["time"][15], [15, expected])
+
+    def test_compact_pose_endpoints(self):
+        row = dict(scene="lift", effect="lift", pivot=15)
+        first, last, original = self.plan_rows([
+            dict(**row, compact=True, sourcePivot=2),
+            dict(**row, compact=True, sourcePivot=13),
+            dict(**row, compact=False, sourcePivot=2),
+        ])
+        for shot in (first, last):
+            self.assertEqual(shot["status"], "review")
+            self.assertNotIn("compactSource", shot)
+        self.assertEqual(original["data"]["time"][15], [15, 2])
+
+    def test_relay_limits(self):
+        for limit, width in ((1.65, 0.33), (2.8, 0.56)):
+            with self.subTest(limit=limit):
+                src = [[0.5, 0.5, 0.2]] * 2
+                dst = [[0.5, 0.5, width]] * 2
+                self.assertIsNotNone(fx.relay(30, src, dst, limit))
+                dst[1] = [0.5, 0.5, width + 0.00001]
+                self.assertIsNone(fx.relay(30, src, dst, limit))
+
+    def test_relay_join_threshold(self):
+        def row(x):
+            return dict(scene="relay", anchors=[[0.5, 0.5, 0.2]] * 2,
+                        targets=[[x, 0.5, 0.3]] * 2)
+
+        shots = self.plan_rows([row(0.5), row(0.545), row(0.49999)])
+        self.assertEqual([s["status"] for s in shots], ["planned", "planned", "review"])
+
     def test_onsets(self):
         x = np.zeros(16000, dtype="<f4")
         with patch.object(fx.sp, "check_output", return_value=x.tobytes()):

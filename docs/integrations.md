@@ -6,7 +6,7 @@
 
 [通用索引](local-index.md)无需剪映。剪映连接器适用 macOS Apple Silicon、macOS Intel、Windows x64。使用剪映桌面版，需 Node.js 18.17 或以上及 npm。Codex 集成另需本机可用的 codex 命令。兼容工具可单独安装。仅使用已有 cutcli 或 LibTV 时可直接运行对应命令。
 
-先按 [README 的源码安装步骤](../README.md#安装-vcut)构建并运行 `vcut version`。若已拿到独立分发的二进制包，核对来源和 SHA256SUMS 后解压。二进制未经开发者签名或公证。
+先按 [README 的源码安装步骤](../README.zh-CN.md#安装-vcut)构建并运行 `vcut version`。若已拿到独立分发的二进制包，核对来源和 SHA256SUMS 后解压。二进制未经开发者签名或公证。
 
 macOS 使用二进制包时，在解压目录执行以下命令。已按 README 安装到 PATH 的用户从 `vcut install` 开始。
 

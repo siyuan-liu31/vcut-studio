@@ -1,97 +1,26 @@
-# 文字遮挡的分镜修复与验收
+# Shot repair checks
 
-## 无字幕选段
+## Clean selections
 
-1. 先看全画面。检查画面上方的小字、竖排文字、片边和黑边。抽帧或 OCR 用于定位候选区间，不能单凭未识别到文字就判为干净。
-2. 逐帧检查候选区间及两侧，尤其是歌词淡入、叠化及切镜后的第一批帧。记录源帧号与时间戳，帧从 0 起算，区间记作 `[入点, 出点)`。首个带字帧可作出点。若动作已结束、下一镜先叠进来，单独复用的镜头可以提前结束。
-3. 若清理角标，再对每个分镜分别取样。连续开头和独立镜头可以有不同出点。导出后复核顺序、首尾残字和实际帧数。遇到可变帧率，按源时间戳定位。
+Detect text over time, refine both ends of every interval at full frame rate and exclude fading glyphs, crossfades and tails. Preserve a manifest of original timecodes. If only clean ranges were requested, deliver those ranges. A separate logo pass should affect only the selected material.
 
-## 分镜修复
+## Burned-in text
 
-### 多模型选择与显存
+Preview `vcut repair subtitles source.mp4 output.mp4 --start 12 --end 15 --roi 0,900,1920,180` for an appropriate 1920×1080 source. The file still covers the full timeline. Check the ROI in encoded pixels, then append `--run`. Protect subtitles the user wants to retain. For fixed marks try `--mask box` only within a verified ROI.
 
-1. 预检核对原始文字区域和切点。默认 --model auto，查 `vcut deps repair ocr lama`，可选 `vcut deps sttn raft`。对比实验保持同一源片、时间段、ROI、保护区和切点。先检查遮罩的描边，漏检短句可提高 --sample-fps，补检仍须证实笔画一致且在同一镜头。
-2. 长单行对白先比较 STTN-Auto 与 base。平移时优先用同镜头对齐的真实细线补回细节。局部深色字、描边残留和有明确遮罩的角标可试 STTN-Det。叠行无干净参考、极短镜头或高残字风险时对照 base。局部纹理重绘可试 lama，跳切或遮挡交叉对比 --flow off。强制 STTN 不传自定义 --flow 或 --method。不要把透明图标的背景混色当作对白笔画。
-3. 按 modelRanges 的源帧号和 reason 定位，复看每个切点两侧、首尾、换字和人物交叉。残字相关度是风险提示，真实画面也可能包含相似细线。OCR 零命中仍需原速看闪烁、停帧看接缝。已知无字底图时，比较相同区域的绝对重建误差和相邻帧误差变化，避免把真实运动计入闪烁。
-4. 同一设备串行处理，长片可用 --low-memory。它会缩短上下文，先比较高运动段。memory.maxBatchFrames 统计 STTN 最大实际批量。MPS 上 lastTensorBytes 表示最后一次清理后仍存活的张量，lastDriverBytes 可包含驱动缓存。查看 modelWarnings 确认是否发生回退。CPU 无 MPS 数据，零值不代表进程不占内存。
+Use `--cuts` for missed cuts. `--flow auto` can use RAFT-Small. Compare `classic` or `off` if occlusion produces trails. Inspect reviewRanges and cutFrames. Never borrow through a cut. For moving marks sample frequently enough to catch acceleration and entry or exit. Recheck every text change and fast pan.
 
+## Model choice
 
-VCut 支持时先查 `vcut help repair`。核对 cutFrames，漏检的切点用 `--cuts 90,155` 追加，帧号从 0 起算。首尾只取本镜内参考，切镜时重置跟踪和缓存。重叠转场、强闪光、突然遮挡优先比较 `--flow off` 的独立修复，避免复制相邻画面的形状。不要为了提高借帧比例放宽运动检查。
+Try `--model base` on short or static shots. Compare `sttn-auto` for one line of dialogue and `sttn-det` for known masks, stubborn outlines or logos. Keep method and flow on auto for forced STTN. Check modelStatus, modelWarnings, modelRanges and residualRisk. Process long material serially with `--low-memory`. Sampled driver memory does not bound peak usage.
 
-对白去完仍能看到方框，先看局部亮度和边线是否一致。VCut 自动对白会在干净内缘做 4–9 像素渐变羽化。穿过细线时先检查对齐和遮挡，避免模糊整块。上下移动时可查 operations.pan，再逐帧复核有无引入邻帧的文字。
+## Check the patch
 
-`vcut deps raft` 就绪时，auto 可用 RAFT-Small 做双向对齐，仅在前后向一致、画面内有效、参考无字且周围轮廓匹配处借像素。查看 reviewRanges 中的 shotEdge、rapidMotion、alignmentRejected 和 estimatedDetail。逐帧比较切点两侧，再原速观察细线是否抖动、纹理是否突然停住。若 OCR 已经读不出字但仍有黑点或方形补丁，检查描边覆盖、遮罩稳定性和边界色差。先用原片重新试修，再判断改善。
+With Python 3.10+, FFmpeg and ffprobe, run [check_seams.py](../scripts/check_seams.py) in this skill folder on matching, aligned sources.
 
-**先定遮罩。** 把实际受污染的笔画、描边、阴影和压缩光晕围进遮罩。另留更大的上下文用于跟踪，再定义实际回贴的矩形。三个范围用途不同。保留笔画间干净的像素，给每帧单独标出不能用作背景的区域。若需要反混合，透明度接近 1 时分母太小，实心部分转用局部修复。
-
-**同镜头找底图。** 在硬切、闪白及叠化两端断开跟踪，片内有接剪时继续分段。水面、烟花和运动遮挡可以从近到远试前后帧。以 60 fps 为例，先查前后 1、2、4 帧，视运动再扩到 8、15 帧。按实际帧率、速度和镜头长度调整。
-
-- 在遮罩外的邻近结构取特征点。用 Lucas–Kanade 光流双向跟踪，剔除往返误差大的点。用 RANSAC 估计局部平移、旋转和缩放。降采样跟踪后将坐标与位移还原到合成分辨率。
-- 把候选帧和它自己的可用像素遮罩一起对齐到目标帧。排除候选中的字、画外填充、遮挡及新进入的前景。只有在对齐后露出真实底图的地方才借像素。静止机位下，同一处始终被遮住时，时间中值也会保留文字。
-- 在遮罩外一圈干净像素上比较对齐后的亮度、色度和边缘位置。内点不足或邻域不一致时放弃该候选。平坦区可按邻域误差加权融合，细线和快速运动优先选最吻合的一帧，防止叠出重影。不同运动层分开估计。
-
-**没有可靠底图时按结构补。** 平坦渐变用邻域插值。树叶、窗格等重复纹理从同一平面找方向、间距和明暗一致的样本。袖口、灯带、屋檐等线条先接通两端，再分别填两侧色块。前景穿过遮罩时，用前后关键帧约束轮廓，逐帧修正交叉段。最后只在修补缝附近羽化。若所有参考都缺失，交付时明确这是估计补全。
-
-## 动态硬字幕
-
-- 先按镜头和字幕出现、改行、移动、变色、消失的时间分段。对每帧建立包含描边、投影和淡入淡出的文字遮罩。卡拉 OK 歌词要同时覆盖已唱和未唱部分。先区分对白、平台水印和场景内的文字。只去对白时保留招牌、屏幕内歌词及未指定的标识。只去账号时保留对白。
-- 在同一镜头里优先从字幕出现前或消失后找干净帧。遮罩随时间变化，借帧时用候选自己的遮罩。多行宽字幕可分块处理，人物和背景各自对齐。
-- 先比较一段换字、一段前景经过和一段复杂背景。若连片遮挡无法可靠恢复，标明受影响时间段和细节损失。用户要求保留整段时，不能靠删帧解决。
-- 角标换位置时分时段制遮罩。两段处于同镜头时，换位前后的画面常能互相提供底图。画面已经切换时另找参考。彩色图标和白字分开检查遮罩。图标可在亮度轮廓外多留几像素，检查红蓝残点。手指、衣袖经过时，缩小文字区域的遮罩以保留线条。若用户要求裁掉平台尾卡，逐帧找首张尾卡，按其 PTS 作排他出点，保留最后一帧正文。
-
-### LaMa 局部补绘
-
-先试同镜头对齐借帧。静态渐变可以先用空间插值。快速变化的粒子、光效或完全遮住的复杂纹理，另试本地 LaMa。原图提供周围上下文，遮罩只标出借帧和补线之后仍然缺失的像素。衣领、系带等容易被重新画错，优先接通真实轮廓，补绘后逐帧检查交叉点。比较连续画面时，观察借来的纹理是否停住、逐帧补绘是否闪动。
-
-支持本地修复命令的 VCut 可先运行 `vcut help repair`、`vcut deps lama`。下列输入可换成两个含同名 .png 的目录。白色表示修复，灰度阈值为 128。单帧为 8 位 RGB PNG，遮罩为等尺寸单通道 PNG。透明图、高位深或 HDR 素材需另处理色彩和通道，不能用这些 PNG 悄悄替换整幅原画。单独保留帧号与 PTS 映射，按原时序回贴。工具不负责自动划定擦除范围。
-
-```bash
-vcut repair fill 已借帧.png 剩余遮罩.png 补绘.png
-vcut repair fill 已借帧.png 剩余遮罩.png 补绘.png --run
+```sh
+python3 scripts/check_seams.py source.mp4 repaired.mp4 --roi 0 0 448 192 --frames 440
+vcut repair colors source.mp4 repaired.mp4
 ```
 
-### OCR 复检
-
-在原片和导出片同一区间、同一取景范围跑两次。先检查已知带字帧能否检出。全画面初筛后复扫上下字幕带，亮底白字可换窄一些的裁区。OCR 也有误报，实测把衣服的交叉系带认作“*XX”。对照原片确认后保留原线条。默认每秒 3 帧适合定位，避免把抽样当逐帧验收。切镜、换字、淡入淡出、短暂单词与可疑残字按实际时间逐帧核对。把检测结果和需保留的字分开。遮罩内还要对比轮廓、残线与色块，OCR 空结果不能证明修复自然。
-
-```bash
-vcut deps ocr
-vcut repair ocr 成片.mp4 --fps 3
-vcut repair ocr 成片.mp4 --start 57 --end 59 --roi 0,900,1920,180 --fps 0
-```
-
-示例坐标适用于未旋转的 1920×1080 编码帧。按实际字幕位置调整。结果的 seconds 是视频内的秒数，sample 是从零开始的取样序号。没有 Vision 时用本地可用 OCR 或人工逐帧检查，说明实际覆盖范围。
-
-## 接缝与时序检查
-
-- **矩形色块**。先查主画面和补丁的解码矩阵、有限或全范围、位深、色度采样和回贴位置。按原片实际属性统一两路像素转换，不能只改输出文件的颜色标签。YUV 4:2:0 下优先使用偶数坐标与宽高。BT.709 有限范围只适用于匹配该属性的素材。
-- **字影或闪烁**。局部放大对齐原片、新版与旧版。固定字影先查遮罩和候选污染，跳动先查跨镜借帧、错误运动层和逐帧切换的纹理。别用大面积模糊盖住断线。
-- **导出结果**。检查全幅原速播放，再定位最差帧前后，特别看脸、手、轮廓、平移及转场。保留时间戳、显示比例和用户要求的音轨。选段核对源入出点，整片核对首尾同步。
-
-### 有底图的对照测试
-
-比较补绘算法时，用已知无字帧做基准，模拟实际字形和遮罩。两种方法共用同一输入和遮罩，检查遮罩外像素未变，单独计算遮罩内 RGB 绝对误差。2026-12-20 的 10 组 8 位单帧对照中，按组等权的平均误差为空间插值 6.26、LaMa 3.75，后者在 7 组误差较小。平坦暗底可先试插值。这个指标只用于选择单帧备选方法，真实遮挡和连续画面仍要单独核查。
-
-### 色彩元数据
-
-导出后执行 `vcut repair colors 原片.mp4 修复版.mp4`。查看 different 中的原值和新值，并检查 unspecified。两边都未标记时无法确认一致。没有该命令时，对两个文件分别运行下列命令。
-
-```bash
-ffprobe -v error -select_streams V:0 -show_entries stream=pix_fmt,bits_per_raw_sample,color_range,color_space,color_primaries,color_transfer,chroma_location -of json 视频.mp4
-```
-
-- 对照像素格式、位深、范围、矩阵、原色、传递特性和色度位置。HDR 还要核对母版显示及内容亮度等附加数据。保留原色的任务中，有值变成未知也要定位原因。确有色彩转换时按目标规范核对，并交代转换。
-- 遇到标签丢失先查解码与回贴，再查编码帧和封装。已确认像素为 BT.709 有限范围时，可在实际像素转换后试用 `setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709`，随后重新读取成片。setparams 只声明属性。实测单传编码参数仍可能漏掉原色和传递特性。
-- 标签一致后再检查接缝和实际观感。下方脚本需要同时间线，裁尾时只比较保留的共同帧。
-
-### 量化矩形边界色差
-
-在技能目录下用 Python 3.10+ 和带有 FFprobe 的 FFmpeg 运行 [check_seams.py](../scripts/check_seams.py)。脚本只解码视频并打印 JSON。提供两段同画幅、同起始画面、同时间线的本地文件。按未旋转的编码像素传入回贴矩形左上角和宽高。示例只比较两段开头的 440 帧。
-
-```bash
-python3 scripts/check_seams.py 原片.mp4 修复版.mp4 --roi 0 0 448 192 --frames 440
-```
-
-省略 `--frames` 时比较全段。脚本检查帧数和相对时间戳，不能识别错选的起始画面。分散选段要先对齐源区间。默认在各边内外跳开 2 像素，再各取 12 像素宽的带状区域，避开角点。可用 `--gap` 和 `--band` 调整，避开真实修复笔画。贴画框或空间不足的边跳过。
-
-逐帧计算各边内外 RGB 均值之差相对原片的变化，取各通道绝对值后平均。查看 `mean_rgb_step_change`、`p95`、`mean_by_edge` 和 `worst_frame_zero_based`。用相同画面和参数比较版本。此指标只反映矩形边界色差，无法判断遮罩内是否干净、细节是否真实或播放是否闪烁。
+The rectangle uses unrotated coded coordinates. Inspect the border at equal scale and in motion. Review the restored interior separately. Watch for a rectangular tint, halos, broken lines, frozen textures, brightness pulses, dialogue loss and altered end cards. Retain the original color tags and compare actual decoded color. Verify audio and subtitle streams, duration and cadence before delivery.

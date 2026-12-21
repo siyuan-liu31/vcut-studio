@@ -2,11 +2,11 @@
 
 **海辺で撮ったあのカット。ファイル名まで覚えていますか？**
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.7.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0)** · macOS / Windows / Linux
+**[VCut v0.7.1 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.1)** · macOS / Windows / Linux
 
-**v0.7.0** · 補間前に速度変化や逆再生を試せます。参照映像の動きと手元の音声から演出を検討し、字幕やロゴの修復もローカルで行えます。[カメラワーク](docs/motion.md) · [演出](docs/effects.md) · [修復](docs/repair.md)
+**v0.7.1** · 補間前に速度変化や逆再生を試せます。参照映像の動きと手元の音声から演出を検討し、字幕やロゴの修復もローカルで行えます。[カメラワーク](docs/motion.md) · [演出](docs/effects.md) · [修復](docs/repair.md)
 
 **参照動画の色を別の動画にも。** スタイルをローカルに保存し、強度を比較できます。素材を替えるとショットごとに再照合します。　[スタイルの導入](docs/color.md#本机调色风格库) · [任意の視覚モデル](docs/color.md#安装可选模型)
 
@@ -55,7 +55,7 @@ vcut color apply shot.mp4 --style Night --output graded.mp4 --run
 
 ## ソースからビルド
 
-Git と Go 1.27.5 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
+Git と Go 1.27.5 以上を用意します。以下は macOS と Linux 用です。Windows では `go build -trimpath -o vcut.exe .` でビルドし、`.\vcut.exe version` で確認します。[インストール手順](README.zh-CN.md#安装-vcut) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git

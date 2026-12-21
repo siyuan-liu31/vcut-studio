@@ -68,6 +68,8 @@ repair_video.py 的 Timeline.index_shots 给文字锚点分镜。window 留存�
 
 ## 音轨动效规划
 
+freeze 和 recoil 按镜内 impact 分配停留或短退，重音后至少留两帧，否则返回 review。compact_pivot 按每张保留画面覆盖的原帧区间换算姿态，规划通过后才提取工作片。relay 的倍率和跨镜锚点阈值允许浮点舍入误差。相关用例见 effects_worker_test.py。
+
 [fx](effects.md) 在 effects.go 读取内嵌 effects.json，effects_worker.py 在本地分析起音并复用 motion_worker.py 的画面检测。plan.json v1 给出全片帧、切点风险和组合建议，逐镜文件经 readMotion 验证。源时间、运动和相机分离，临时工作片只在请求 compact 时提取。单镜用 interpolate 或 enhance，双镜合成保留 review。fx 与历史剪映 effects 入口互不替换。回归测试覆盖接缝速度、动作锚点、额外裁切和降级。
 
 ## 漫剪审片顺序
@@ -75,3 +77,7 @@ repair_video.py 的 Timeline.index_shots 给文字锚点分镜。window 留存�
 漫剪先交原色粗剪，核对选角、表情与歌词、动作、转场、速度和音画同步。粗剪只用原素材或代理，变速按最近源帧预览。待审期间不套滤镜、不调色、不补帧、不超分、不合成最终版。返修后重新交样，等待用户明确通过对应版本。通过后按选段回取原始单镜，先调色并保存参数，再用 RIFE 4.26 按确认曲线补帧，最后用 AnimeVideo V3 超分到 4K。保留原片，在同一项目新增精修时间线，避免重复套色，再恢复字幕和特效并复核。独立的画质测试与调色工具仍可按用户指定单独使用。
 
 动效规划和 2D 补间共享 motion_worker.near_duplicate 的全画面及局部差分判断。compact 以 24 fps 过滤器重建时间戳，在原像素格式无损编码。effects_worker_test.py 用不同源帧率逐帧比较解码结果。发版前用动漫解释器执行 `python -m unittest effects_worker_test motion_worker_test`，再核对包内 motion、fx、repair 帮助和静音试剪。
+
+## 双语分发
+
+英文 README 与英文 Skill 为默认入口。update.go 安装 SKILL.md、SKILL.zh-CN.md 和 agents/openai.yaml，按文件校验本地修改。独立修复 Skill 整目录分发。package.py 显式收录两种语言的文档，评测媒体仅在仓库展示。

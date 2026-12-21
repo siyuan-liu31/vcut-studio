@@ -212,7 +212,7 @@ func skillDir() string {
 }
 func syncSkill(apply bool) (string, error) {
 	dest := skillDir()
-	names := []string{"SKILL.md", "agents/openai.yaml"}
+	names := []string{"SKILL.md", "SKILL.zh-CN.md", "agents/openai.yaml"}
 	old := map[string]string{}
 	stamp := filepath.Join(dest, ".vcut-hashes.json")
 	if b, e := os.ReadFile(stamp); e == nil {

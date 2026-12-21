@@ -1,24 +1,32 @@
 # VCut Studio
 
-**You remember the shot by the sea. Your camera remembers IMG_0042.**
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+**Find a shot from a still. Cut it to the beat. Finish in 4K.** VCut is a local video CLI for editors and coding agents. Search across folders, preview a speed ramp, match a reference grade and render the shots you approve. The offline workflow needs no account.
 
-**[Download VCut v0.7.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.0)** · macOS / Windows / Linux
+**[Download v0.7.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.1)** · [Two-second demo](#try-a-two-second-edit) · [Codex skills](#with-codex) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow) · [MIT](LICENSE)
 
-**New in v0.7.0** · Preview a speed ramp or reverse motion before interpolation. Analyze a reference shot, plan effects using your own audio and repair overlays locally. [Motion](docs/motion.md) · [Effects](docs/effects.md) · [Repair](docs/repair.md)
+![A head turn at quarter speed, original sampling on the left and refined motion on the right](docs/showcase/turn.webp)
 
-**Reuse the color of a reference clip.** Save a local look, compare strengths in a browser and rematch each shot when you change footage.　[Style library setup](docs/color.md#本机调色风格库) · [Optional visual matching](docs/color.md#安装可选模型)
+Watch the hair cross the shoulder. The left side repeats drawings. The right side uses interpolation and a beat-aligned time map before upscaling. [See three more clips, a ghosting failure and 18 timed runs](https://github.com/siyuan-liu31/vcut-studio/tree/v0.7.1/docs/benchmarks/anime-4k).
 
-[Install the anime models](docs/anime.md) for offline RIFE 4.26 interpolation followed by AnimeVideo V3 upscaling to 4K. Install weights separately. Existing indexes remain compatible.
+## Start here
 
-Choose your OS and CPU, verify the archive against SHA256SUMS, then extract it. The binaries are unsigned. No Go installation is needed for prebuilt packages.
+| I want to… | Guide |
+| --- | --- |
+| Find a shot with a screenshot | [Build a local index](docs/local-index.en.md) |
+| Make a turn land on a drum hit | [Motion](docs/motion.en.md) · [Effect recipes](docs/effects.en.md) |
+| Match the color of another video | [Style library](docs/color.en.md#local-styles) · [Optional vision models](docs/color.en.md#optional-vision-models) |
+| Interpolate and upscale | [RIFE 4.26 and AnimeVideo V3 installation](docs/anime.en.md) |
+| Restore a logo or subtitle area | [Repair guide](docs/repair.en.md) · [Seam checks](skills/remove-video-watermark/references/shot-repair.md) |
 
-Search footage where it lives. Narrow the list by folder, filename or tag, match a still against your clips, then cut the seconds you want. Your originals stay in place.
+**In v0.7.1**, freezes and short reversals honor the requested hit. Removing duplicate drawings keeps the selected pose. Match cuts accept exact crop limits. Both skills now include English instructions and Chinese references.
 
-**Offline search** · **One Go binary** · **JSON output** · **[MIT](LICENSE)**
+## Install VCut
 
-[Install VCut](#build-from-source) · [Try an edit](#try-a-two-second-edit) · [Use with Codex](#with-codex) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md)
+Choose darwin for macOS, windows for Windows or linux for Linux. Use arm64 for Apple silicon and other ARM64 systems, amd64 for Intel or AMD x64. Windows packages target x64. Compare the ZIP digest with SHA256SUMS on the release page before extracting. Binaries are unsigned. Prebuilt packages require no Go compiler.
+
+From the extracted directory, run `./vcut version` on macOS or Linux, or `.\vcut.exe version` in PowerShell. Add that directory to PATH for the commands below. Basic search uses the binary alone. Install FFmpeg and ffprobe for media operations. Weights and external editors are separate downloads.
 
 ## Save a local color style
 
@@ -34,14 +42,6 @@ vcut color apply shot.mp4 --style Night --output graded.mp4 --run
 
 The library starts empty. Run `vcut color style default Night --run` to use Night when no source is specified. Import a saved recipe with `vcut color style save MyLook --grade look.json --run`. Add `--vision full` when saving a reference for optional semantic and composition matching.
 
-## Before and after
-
-**Why can a turn look choppy at 60 fps?** Watch the eyes and bangs at quarter speed. The cut on the left uses frames sampled directly from the source, including repeated drawings. On the right, we removed redundant frames, interpolated the motion, selected frames to match the original beat, and upscaled the result.
-
-![Quarter-speed comparison of a head turn, before on the left and after on the right](docs/showcase/turn.webp)
-
-[See the finished edit and review workflow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md#review-workflow). Review the rough cut with filters and grading before refining the selected source shots.
-
 <details>
 <summary><b>Zoom in on the eyes and hair</b> · Keeping lines clear when cropping a 4K shot</summary>
 
@@ -55,7 +55,7 @@ Both images show the same frame. On the left, we cropped the interpolated footag
 
 ## Build from source
 
-Install Git and Go 1.27.5+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](README.md#安装-vcut) for PATH setup and [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.en.md) for the editing workflow.
+Install Git and Go 1.27.5+ first. Run these commands on macOS or Linux. On Windows, use PowerShell and build with `go build -trimpath -o vcut.exe .`, then run `.\vcut.exe version`. See [installation](#install-vcut) for PATH setup and [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.md) for the editing workflow.
 
 ```sh
 git clone https://github.com/siyuan-liu31/vcut-studio.git
@@ -117,7 +117,7 @@ The edit joins seconds 3–5 to the opening second. Visual matching compares spa
 | Filter by duration | `vcut find --index trip --max-seconds 4` | Index with --probe or --visual |
 | Check dependencies | `vcut deps visual` | Reports missing tools and setup hints |
 | Check a motion graphics project | `vcut hf check ./demo` | HyperFrames |
-| Preview anime interpolation and 4K upscaling | `vcut enhance in.mp4 out.mp4 --engine anime --style 2d` | [Setup](docs/anime.md) · `vcut deps anime` |
+| Preview anime interpolation and 4K upscaling | `vcut enhance in.mp4 out.mp4 --engine anime --style 2d` | [Setup](docs/anime.en.md) · `vcut deps anime` |
 | Preview a silent 4K upscale and interpolation job | `vcut enhance in.mp4 out.mp4 --topaz-preset ./uhd.json` | macOS · Topaz Video AI 7 + SVFI · `vcut help enhance` |
 | List Jianying projects | `vcut list` | Jianying desktop and its official MCP |
 
@@ -125,10 +125,14 @@ Existing Manjian installations keep their default search. Use `--index` for a se
 
 ## With Codex
 
+[VCut skill](skills/vcut/SKILL.md) · [Overlay repair skill](skills/remove-video-watermark/SKILL.md) · [Chinese workflow](skills/vcut/SKILL.zh-CN.md)
+
+Use either language in a new session. Copy the full overlay skill directory separately if needed. Keep just one active copy of each skill.
+
 Run `vcut update --only skill --apply` to install just the bundled skill. For the optional Jianying connection, run `vcut install --skill --codex`. Try this in a new session.
 
 > Use $vcut to find three backlit clips under four seconds in the trip library. Show paths and durations only.
 
 Local queries stay local, even on a miss. Explicit integrations such as Quark Drive, Jianying and LibTV may send data or cost credits. CLI help and some diagnostics are currently in Chinese.
 
-[Local index](docs/local-index.md) · [Integrations in Chinese](docs/integrations.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Local index](docs/local-index.en.md) · [Optional integrations](docs/integrations.en.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
