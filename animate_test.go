@@ -60,3 +60,15 @@ func TestAnimatePlan(t *testing.T) {
 		}
 	}
 }
+
+func TestAnimateConflictingOutputs(t *testing.T) {
+	input := filepath.Join(t.TempDir(), "portrait.png")
+	if err := os.WriteFile(input, []byte("plan"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, flags := range []string{"--output a.mp4 --output b.mp4", "--output=a.mp4 -output=b.mp4", "a.mp4 --output=b.mp4"} {
+		if _, _, err := animatePlan(append([]string{input}, strings.Fields(flags)...)); err == nil {
+			t.Errorf("accepted ambiguous destination %q", flags)
+		}
+	}
+}

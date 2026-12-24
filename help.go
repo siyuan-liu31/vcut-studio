@@ -94,7 +94,7 @@ vcut repair fill 原帧.png 剩余遮罩.png 输出.png [--run]
 vcut animate 已有动图.webp 视频.mp4 --from-webp [--lossless] [--run]
 静态 PNG、JPEG、WebP ≤20 MiB。默认纯绿 #00FF00。original 保留原景，city 使用暮色城市。
 --effect none|fireflies|rain 仅原景和城市。--choke -2..3 收边像素，--soft 0..100 柔化，仅绿幕。
---blink 0..30 每分钟眨眼次数，按整段取整。--gaze --sway --breath --hair --talk 各 0..100。
+--blink 0..30 每分钟眨眼次数，按整段四舍五入，可为零次。--gaze --sway --breath --hair --talk 各 0..100。
 --seconds 5 整秒 1..30，--fps 20 帧率 2..60。--from-webp 只转恒帧率动图，不调整动作和时长。
 只输出 MP4。默认原尺寸 H.264 剪映兼容（奇数边补 1 像素）。--lossless 原尺寸 RGB 无损，需播放器支持。
 vcut deps animate 检查本机环境。默认预检，--run 写入新文件。见 docs/animate.md。`,

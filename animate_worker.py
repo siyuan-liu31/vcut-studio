@@ -100,21 +100,6 @@ SETUP = """async ({src,mask,rig,settings,width,height})=>{
 }"""
 
 
-def render(page, plan):
-    n, fps = plan["frames"], plan["fps"]
-    bpm = plan["motion"]["blink"]
-    blinks = max(1, int(bpm * plan["seconds"] / 60 + .5)) if bpm else 0
-    for i in range(n):
-        blink = 0.
-        if blinks:
-            distance = abs((i*blinks/n-.17+.5) % 1 - .5)*n/blinks
-            x = max(0., 1-distance/max(1., .146*fps))
-            blink = x*x*(3-2*x)
-        data = page.evaluate("args=>nextFrame(args)", [5*i/n, blink])
-        with Image.open(io.BytesIO(base64.b64decode(data, validate=True)), formats=["PNG"]) as frame:
-            yield frame.convert("RGB").tobytes()
-
-
 def main(cfg):
     home = Path(cfg["home"])
     weights = home/"weights"
@@ -149,7 +134,7 @@ def main(cfg):
                                       width=size[0], height=size[1]))
             dest = Path(cfg["stage"])
             sys.path.insert(0, str(dest.parent))
-            from animate_video import encode_video
+            from animate_video import encode_video, render
             result = encode_video(dest, render(page, plan), plan["fps"], plan["frames"], size, plan["lossless"])
             result["eyesEnabled"] = [bool(e[5]) for e in geometry["eyes"]]
             result["sourceSize"] = list(size)

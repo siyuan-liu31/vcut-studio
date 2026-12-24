@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.1 · 2026-12-25 · Animation timing fixes
+
+- Keep motion speed independent of clip length. Round blink counts across the clip, including zero.
+- Reject repeated output paths and uneven WebP frame delays. Use UTF-8 for worker communication.
+- 修复调整时长导致动作变速、低频眨眼被强制触发的问题。拒绝重复指定输出路径和帧时长异常的 WebP，保留毫秒取整产生的正常差异。
+
 ## v0.8.0 · 2026-12-25 · Portrait animation and green-screen MP4
 
 - Add offline `vcut animate` with green-screen MP4, RGB lossless encoding and timed WebP conversion.

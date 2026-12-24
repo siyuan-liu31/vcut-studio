@@ -4,13 +4,13 @@
 
 **Find a shot from a still. Cut it to the beat. Finish in 4K.** VCut is a local video CLI for editors and coding agents. Search across folders, preview a speed ramp, match a reference grade and render the shots you approve. The offline workflow needs no account.
 
-**[Download v0.8.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.8.0)** · [Two-second demo](#try-a-two-second-edit) · [Codex skills](#with-codex) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow) · [MIT](LICENSE)
+**[Download v0.8.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.8.1)** · [Two-second demo](#try-a-two-second-edit) · [Codex skills](#with-codex) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow) · [MIT](LICENSE)
 
 ![A head turn at quarter speed, original sampling on the left and refined motion on the right](docs/showcase/turn.webp)
 
 Watch the hair cross the shoulder. The left side repeats drawings. The right side uses interpolation and a beat-aligned time map before upscaling. [See three more clips, a ghosting failure and 18 timed runs](https://github.com/siyuan-liu31/vcut-studio/tree/v0.7.1/docs/benchmarks/anime-4k).
 
-## Animate an anime portrait · v0.8.0
+## Animate an anime portrait · v0.8.1
 
 Start with a single still. Export a silent green-screen MP4 at the source resolution. Use the second command for an existing animated WebP. Omit `--run` to check the plan.
 
@@ -31,7 +31,7 @@ Both test clips ran at 20 fps for 100 frames. The backlit portrait exported at 8
 | Interpolate and upscale | [RIFE 4.26 and AnimeVideo V3 installation](docs/anime.en.md) |
 | Restore a logo or subtitle area | [Repair guide](docs/repair.en.md) · [Seam checks](skills/remove-video-watermark/references/shot-repair.md) |
 
-**New in v0.8.0** · Choose the default H.264 export for editing or add `--lossless` to preserve every rendered RGB pixel. [Install the animation dependencies](docs/animate.md).
+**MP4 export** · Choose the default H.264 export for editing or add `--lossless` to preserve every rendered RGB pixel. [Install the animation dependencies](docs/animate.md).
 
 ## Install VCut
 

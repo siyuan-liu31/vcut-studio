@@ -45,7 +45,7 @@ func animateProcess(config M) (M, error) {
 	if obj(config["plan"])["source"] == "webp" {
 		worker = animateVideo
 	}
-	cmd := exec.Command(animatePython(), "-I", "-B", "-c", worker)
+	cmd := exec.Command(animatePython(), "-I", "-B", "-X", "utf8", "-c", worker)
 	cmd.Stdin = bytes.NewReader(data)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
@@ -91,13 +91,19 @@ func animatePlan(args []string) (M, bool, error) {
 	}
 	f := flag.NewFlagSet("animate", flag.ContinueOnError)
 	f.SetOutput(io.Discard)
-	dest := f.String("output", "", "")
+	var dest string
 	tail := args[1:]
-	positional := !strings.HasPrefix(tail[0], "-")
-	if positional {
-		*dest = tail[0]
+	if !strings.HasPrefix(tail[0], "-") {
+		dest = tail[0]
 		tail = tail[1:]
 	}
+	f.Func("output", "", func(path string) error {
+		if dest != "" || path == "" {
+			return fmt.Errorf("请指定一个输出路径")
+		}
+		dest = path
+		return nil
+	})
 	run := f.Bool("run", false, "")
 	convert := f.Bool("from-webp", false, "")
 	bg := f.String("background", "green", "")
@@ -114,18 +120,18 @@ func animatePlan(args []string) (M, bool, error) {
 	if err := f.Parse(tail); err != nil {
 		return nil, false, err
 	}
-	if f.NArg() != 0 || *dest == "" || !contains("green original city", *bg) || !contains("none fireflies rain", *effect) || (*bg == "green" && *effect != "none") || *fps < 2 || *fps > 60 || *seconds < 1 || *seconds > 30 || math.IsNaN(*choke) || *choke < -2 || *choke > 3 || *soft < 0 || *soft > 100 {
+	if f.NArg() != 0 || dest == "" || !contains("green original city", *bg) || !contains("none fireflies rain", *effect) || (*bg == "green" && *effect != "none") || *fps < 2 || *fps > 60 || *seconds < 1 || *seconds > 30 || math.IsNaN(*choke) || *choke < -2 || *choke > 3 || *soft < 0 || *soft > 100 {
 		return nil, false, usage
 	}
 	used := map[string]bool{}
 	f.Visit(func(opt *flag.Flag) { used[opt.Name] = true })
-	if positional && used["output"] || *bg != "green" && (used["choke"] || used["soft"]) {
+	if *bg != "green" && (used["choke"] || used["soft"]) {
 		return nil, false, usage
 	}
-	if strings.HasPrefix(*dest, "-") {
+	if strings.HasPrefix(dest, "-") {
 		return nil, false, usage
 	}
-	out, err := filepath.Abs(*dest)
+	out, err := filepath.Abs(dest)
 	if err != nil {
 		return nil, false, err
 	}

@@ -15,7 +15,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const version = "0.8.0"
+const version = "0.8.1"
 
 type M = map[string]any
 

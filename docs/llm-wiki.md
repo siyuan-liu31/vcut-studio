@@ -85,3 +85,5 @@ freeze 和 recoil 按镜内 impact 分配停留或短退，重音后至少留两
 ## 0.8.0 本机动态立绘
 
 animate.go 负责预检、参数与路径，默认不写文件。animate_worker.py 用本机 CPU 定位面部和分割主体，按哈希核对权重。animate_player.js 与 MADO 的 motion.js 保持一致，通过离线 Chromium WebGL 2 在原图尺寸渲染。animate_video.py 将帧流写入 FFmpeg，ffprobe 完整读帧后从同目录临时路径硬链接交付。恒帧率 WebP 走独立转换分支，不加载神经网络。依赖入口为 plugins.go 中的 animate。见 [操作和环境](animate.md)。仅二进制嵌入代码，模型、个人素材和输出留在本地。
+
+0.8.1 的 animate_video.py 按帧序号和帧率计算动画时间，按整段时长四舍五入眨眼次数。WebP 同时检查单帧时长和累计时间戳。Linux CI 通过 animate_test.py 检查计时、奇数尺寸和 RGB 逐像素一致性，无需下载模型。

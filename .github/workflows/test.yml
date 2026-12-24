@@ -16,11 +16,12 @@ jobs:
         with:
           go-version-file: go.mod
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil
       - run: go vet ./...
       - run: go test -count=1 ./...
       - if: runner.os == 'Linux'
         run: |
+          /usr/bin/python3 -m unittest animate_test
           go test -race ./...
           go build -trimpath -o vcut .
           python3 examples/demo.py --bin ./vcut

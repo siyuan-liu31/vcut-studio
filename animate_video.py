@@ -1,10 +1,27 @@
 """H.264 delivery for local generated frames and fixed-rate animated WebP."""
+import base64
 from fractions import Fraction
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
 from PIL import Image
+
+
+def render(page, plan):
+    n, fps = plan["frames"], plan["fps"]
+    bpm = plan["motion"]["blink"]
+    blinks = (bpm * plan["seconds"] + 30) // 60
+    for i in range(n):
+        blink = 0.
+        if blinks:
+            distance = abs((i*blinks/n-.17+.5) % 1 - .5)*n/blinks
+            x = max(0., 1-distance/max(1., .146*fps))
+            blink = x*x*(3-2*x)
+        data = page.evaluate("args=>nextFrame(args)", [i/fps, blink])
+        with Image.open(io.BytesIO(base64.b64decode(data, validate=True)), formats=["PNG"]) as frame:
+            yield frame.convert("RGB").tobytes()
 
 
 def encode_video(path, frames, fps, count, size, lossless):
@@ -57,10 +74,15 @@ def convert_webp(plan, dest):
             raise ValueError("帧率超出范围")
 
         def frames():
+            # WebP uses integer milliseconds. A constant interval may round
+            # to two adjacent integers, but cumulative drift alone is insufficient.
+            lower = total // im.n_frames
+            upper = (total + im.n_frames - 1) // im.n_frames
             for index in range(im.n_frames):
                 im.seek(index)
                 im.load()
-                if abs(im.info["timestamp"] - 1000*index/fps) > 1:
+                duration = im.info["duration"]
+                if not lower <= duration <= upper or abs(im.info["timestamp"] - 1000*index/fps) > 1:
                     raise ValueError("仅支持恒定帧率 WebP，保留原有变速时序请另行处理")
                 yield im.convert("RGB").tobytes()
 
