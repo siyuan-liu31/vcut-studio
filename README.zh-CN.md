@@ -4,9 +4,9 @@
 
 **用一张截图找回原片，剪出想要的几秒。** VCut 在本地索引视频，支持按画面、文件名、目录和标签找镜头。原片留在原位。
 
-**[下载 VCut v0.7.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.1)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
+**[下载 VCut v0.8.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.8.0)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
 
-**v0.7.1 · 精准卡点与双语指南。** 修复瞬停与短回拉偏拍、抽帧后姿态错位和动作接剪边界误判。 先预览动作回卷和镜头拉远，确认落点后再从原片补帧。查看[特效规划](docs/effects.md)、[参考运镜](docs/motion.md)和[画面修复](docs/repair.md)。
+**v0.8.0** 支持用单张动漫立绘生成绿幕 MP4，可选 RGB 无损编码。已有的恒帧率 WebP 也能直接转成 MP4。[安装依赖和模型](docs/animate.md)
 
 **把一条参考片的色调带到下一条视频。** 从自己的视频建立风格，换素材时自动重新分镜匹配。支持本地多强度预览、拖动分屏和保存参数。　[风格库安装与使用](docs/color.md#本机调色风格库) · [视觉模型与参考缓存](docs/color.md#视觉匹配)
 
@@ -14,7 +14,7 @@
 
 **本地动漫引擎**　[安装模型与使用说明](docs/anime.md) · RIFE 4.26 补帧 → AnimeVideo V3 超分到 4K。模型另装，支持离线处理。
 
-## 一张动漫图做绿幕 MP4 · 本地 0.8.0 版
+## 一张动漫图做绿幕 MP4 · v0.8.0
 
 第一条命令用单人立绘生成 5 秒绿幕视频，嘴部微动设为 23%。第二条把已有恒帧率 WebP 转成剪映用 MP4，保留动作时序。去掉 `--run` 可先预检。两种方式都保留原分辨率。
 

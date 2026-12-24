@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.8.0 · Unreleased / 本地开发版
+## v0.8.0 · 2026-12-25 · Portrait animation and green-screen MP4
 
 - Add offline `vcut animate` with green-screen MP4, RGB lossless encoding and timed WebP conversion.
 - 增加单图动漫微动、绿幕收边和 MP4 导出。已有恒帧率 WebP 可直接转 MP4。

@@ -4,9 +4,9 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**[VCut v0.7.1 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.7.1)** · macOS / Windows / Linux
+**[VCut v0.8.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.8.0)** · macOS / Windows / Linux
 
-**v0.7.1** · 프레임 보간 전에 속도 변화와 역재생을 미리 확인하세요. 레퍼런스 영상의 움직임과 보유한 오디오로 효과를 계획하고 로컬에서 자막과 로고를 제거할 수 있습니다. [카메라](docs/motion.md) · [효과](docs/effects.md) · [복원](docs/repair.md)
+**v0.8.0**에서는 일러스트 한 장으로 그린 스크린 MP4를 만들 수 있습니다. RGB 무손실 인코딩과 고정 프레임 속도의 애니메이션 WebP를 MP4로 변환하는 기능도 지원합니다. [설치 방법](docs/animate.md)
 
 **레퍼런스 영상의 색감을 다른 영상에도 적용하세요.** 스타일을 로컬에 저장하고 강도를 비교할 수 있습니다. 영상이 바뀌면 장면마다 다시 매칭합니다.　[스타일 설치 방법](docs/color.md#本机调色风格库) · [선택적 시각 모델](docs/color.md#安装可选模型)
 
@@ -20,7 +20,7 @@
 
 [설치](#소스에서-빌드) · [편집 예제](#2초짜리-영상부터-만들어-보기) · [Codex에서 사용](#codex로-사용하기) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
 
-## 일러스트 한 장으로 그린 스크린 MP4 만들기 · 로컬 0.8.0
+## 일러스트 한 장으로 그린 스크린 MP4 만들기 · v0.8.0
 
 첫 명령은 원본 해상도로 영상을 만듭니다. 두 번째 명령은 기존 애니메이션 WebP를 변환합니다. `--run`을 빼면 실행 계획을 확인할 수 있습니다.
 

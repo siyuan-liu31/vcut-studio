@@ -1,6 +1,6 @@
 # Animate one anime portrait · 动态立绘
 
-The local 0.8.0 build writes silent MP4 files. It uses the MADO renderer, CPU inference and an offline browser. It requires no account. Only use images you have permission to animate.
+VCut 0.8.0 writes silent MP4 files. It uses the MADO renderer, CPU inference and an offline browser. It requires no account. Only use images you have permission to animate.
 
 ```sh
 vcut help animate
@@ -37,7 +37,7 @@ Place these files in the weights directory. The worker checks SHA-256 before loa
 
 ## 选择参数
 
-本地 0.8.0 只输出无声 MP4。默认 5 秒、20 fps，纯绿背景。剪映兼容模式使用 H.264、YUV 4:2:0、CRF 6。奇数边复制最外侧像素补到偶数，编码时颜色可能略有变化。需要精确保留渲染后的每个 RGB 像素时使用 `--lossless`，先核实播放器支持 H.264 RGB。两种模式均不缩放。
+VCut 0.8.0 只输出无声 MP4。默认 5 秒、20 fps，纯绿背景。剪映兼容模式使用 H.264、YUV 4:2:0、CRF 6。奇数边复制最外侧像素补到偶数，编码时颜色可能略有变化。需要精确保留渲染后的每个 RGB 像素时使用 `--lossless`，先核实播放器支持 H.264 RGB。两种模式均不缩放。
 
 - 支持单人静态 PNG、JPEG、WebP，20 MiB 以内，最多 3000 万像素，长边最多 8192。硬件无法原尺寸渲染时停止。自动分割可能漏掉细发或误判遮挡，不能恢复真实背面。
 - `--background green` 以 #00FF00 合成并关闭前景特效。用 `--choke 0.5` 减少杂边，负值扩边。可调范围为 −2 到 3 像素。`--soft 20` 为默认柔化值。合成时从视频空白绿区取色。人物身上的纯绿也可能被抠掉。
