@@ -10,6 +10,17 @@
 
 Watch the hair cross the shoulder. The left side repeats drawings. The right side uses interpolation and a beat-aligned time map before upscaling. [See three more clips, a ghosting failure and 18 timed runs](https://github.com/siyuan-liu31/vcut-studio/tree/v0.7.1/docs/benchmarks/anime-4k).
 
+## Animate an anime portrait · local 0.8.0 build
+
+Start with a single still. Export a silent green-screen MP4 at the source resolution. Use the second command for an existing animated WebP. Omit `--run` to check the plan.
+
+```sh
+vcut animate portrait.png green.mp4 --talk 23 --run
+vcut animate previous.webp edit.mp4 --from-webp --run
+```
+
+Both test clips ran at 20 fps for 100 frames. The backlit portrait exported at 890 × 500 and the eye close-up at 1920 × 1080. [Setup and controls](docs/animate.md)
+
 ## Start here
 
 | I want to… | Guide |

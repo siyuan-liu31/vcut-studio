@@ -20,6 +20,17 @@
 
 [설치](#소스에서-빌드) · [편집 예제](#2초짜리-영상부터-만들어-보기) · [Codex에서 사용](#codex로-사용하기) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
 
+## 일러스트 한 장으로 그린 스크린 MP4 만들기 · 로컬 0.8.0
+
+첫 명령은 원본 해상도로 영상을 만듭니다. 두 번째 명령은 기존 애니메이션 WebP를 변환합니다. `--run`을 빼면 실행 계획을 확인할 수 있습니다.
+
+```sh
+vcut animate portrait.png green.mp4 --talk 23 --run
+vcut animate previous.webp edit.mp4 --from-webp --run
+```
+
+테스트에서 역광 인물 사진은 890 × 500, 눈 클로즈업은 1920 × 1080으로 내보냈습니다. 두 영상 모두 20 fps로 총 100프레임입니다. [설정](docs/animate.md)
+
 ## 색상 스타일 저장
 
 VCut과 FFmpeg를 설치하고 ref.mp4와 shot.mp4를 레퍼런스 영상과 원본 영상으로 바꾸세요. 기본 모드에는 모델이 필요 없습니다.

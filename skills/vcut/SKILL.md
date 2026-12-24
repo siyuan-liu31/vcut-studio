@@ -1,6 +1,6 @@
 ---
 name: vcut
-description: Operate VCut for local video search, editing, overlay repair, shot matching, color styles, motion planning, RIFE interpolation, AnimeVideo V3 upscaling, captions, Jianying and LibTV integrations.
+description: Operate VCut for anime portrait animation, green-screen MP4, local video search, editing, overlay repair, shot matching, color styles, motion planning, RIFE interpolation, AnimeVideo V3 upscaling, captions, Jianying and LibTV integrations.
 ---
 
 # VCut Studio
@@ -14,6 +14,9 @@ Use the user's authorized sources, project and deliverable. For advice stay read
 - List libraries with `vcut index --list`. Search a named index with `vcut find coast --index trip --limit 5`. Only create or refresh an index when requested. Add `--probe` for durations or `--visual` for `vcut similar still.jpg --index trip`. Verify candidates visually. A miss does not authorize searching external services.
 - Existing Manjian installations can use `vcut find KEYWORD --limit 5` and `--source asset`. Source ranges use microseconds. For Quark Drive use the quarkclouddrive skill only on request. Keep credentials with the official CLI and relay notice.text verbatim. Use `vcut help media` for cuts and `vcut help hf` for HyperFrames.
 - For overlay removal first check `vcut help repair` and `vcut deps repair ocr lama`. Separate subtitle tracks from burned-in pixels. Inspect ranges and protect signs. Use subtitles, watermark or both. Set `--tracks keep` to preserve separate tracks when removing dialogue. Review shot boundaries, residuals, occlusions, color and audio. Use `--low-memory` as needed. See the remove-video-watermark skill for difficult cases.
+
+## Animate an illustration
+Use `vcut help animate` and `vcut deps animate`. For a single anime portrait, preflight `vcut animate portrait.png green.mp4`, then add `--run` for authorized rendering. Deliver **MP4 only** at the original resolution. Default green hides particles. Use `--background original` to keep the scene. Use `--lossless` for exact RGB frames if the decoder supports it. Standard H.264 is for editing and pads odd edges. For an existing constant-rate animated WebP, use `vcut animate prior.webp edit.mp4 --from-webp --run` to preserve timing. Check frame count, dimensions, matte edges and motion. No cloud service or Codex login is needed.
 
 ## Edit and finish
 1. Lock soundtrack, cut points and direction. Analyze motion per shot with `vcut motion analyze`. Use `vcut fx list` and `vcut fx plan` to plan from audio. Verify hits against visible gestures. Inspect status, reason, keys and cuts. Render planned shots only. If compactSource exists, apply the motion to that selected sequence. For review items change the selection or timing. Keep intentional holds. Avoid interpolating across cuts or people.

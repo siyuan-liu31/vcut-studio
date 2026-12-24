@@ -1,10 +1,11 @@
 ---
 name: vcut
-description: 用 vcut 离线索引和检索任意视频目录、找漫剪素材、搜索夸克网盘和本地资产库，剪片、抽帧、去字幕和水印、参考视频调色与 LUT、RIFE 4.26 补帧、AnimeVideo V3 4K 超分、Topaz 和 SVFI、检查 HyperFrames、导出剪映工程及处理 LibTV 视频任务。
+description: 用 vcut 做单图动漫微动、绿幕 MP4，离线索引和检索任意视频目录、找漫剪素材、搜索夸克网盘和本地资产库，剪片、抽帧、去字幕和水印、参考视频调色与 LUT、RIFE 4.26 补帧、AnimeVideo V3 4K 超分、Topaz 和 SVFI、检查 HyperFrames、导出剪映工程及处理 LibTV 视频任务。
 ---
 
 以用户授权的工程和素材为准。只咨询不启动业务。优先用 Shell 执行 `vcut`。剪映任务默认调用官方 MCP，LibTV 任务使用官方 CLI。需要参数时只读 `vcut help <命令>`，不要遍历工具或默认加 --raw。
 
+- 单张动漫图做动态立绘、木偶微动或绿幕视频时，先查 `vcut help animate` 和 `vcut deps animate`。用 `vcut animate 人物.png 绿幕.mp4` 预检，获准写入后加 `--run`。只交付原尺寸 MP4，不降分辨率，不交付网页或 WebP。默认纯绿背景并隐藏特效，保留原景用 `--background original`。剪映兼容模式是高画质 H.264，奇数边补 1 像素。需逐像素无损时用 `--lossless`，提醒确认 RGB 解码支持。已有恒帧率 WebP 动图转视频用 `vcut animate 原动图.webp 剪映.mp4 --from-webp --run`，不重新生成动作。核对回执帧数、尺寸、眼部和发梢，离线完成。
 - 通用库用 `vcut index --list` 查看名称，`vcut find 关键词 --index 库名` 明确指定。仅在要求建库时执行 `vcut index 目录 --name 库名`。时长查询加 --probe，相似画面建库加 --visual。已有通用库用 --refresh，参考图检索用 `vcut similar 图片 --index 库名`。词库只扩展文本匹配。
 - 找素材先用 `vcut find 关键词 --limit 5`，已有片段按零秒起算。画面相似用 --similar 编号。按作品、人物、动作找原片时间段用 --source asset，sourceRange 单位为微秒。未命中不要自动建索引、联网或转存。
 - 用户指定夸克时，先读 quarkclouddrive Skill 并按其说明检查安装、处理会话参数和通知。使用 `vcut quark search 关键词`，按需传 VCUT_QUARK_SESSION_INPUT、VCUT_QUARK_SESSION_ID 和 VCUT_QUARK_UPDATED。凭据由官方 CLI 管理。非空 notice.text 原样转达。

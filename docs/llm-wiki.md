@@ -81,3 +81,7 @@ freeze 和 recoil 按镜内 impact 分配停留或短退，重音后至少留两
 ## 双语分发
 
 英文 README 与英文 Skill 为默认入口。update.go 安装 SKILL.md、SKILL.zh-CN.md 和 agents/openai.yaml，按文件校验本地修改。独立修复 Skill 整目录分发。package.py 显式收录两种语言的文档，评测媒体仅在仓库展示。
+
+## 0.8.0 本机动态立绘
+
+animate.go 负责预检、参数与路径，默认不写文件。animate_worker.py 用本机 CPU 定位面部和分割主体，按哈希核对权重。animate_player.js 与 MADO 的 motion.js 保持一致，通过离线 Chromium WebGL 2 在原图尺寸渲染。animate_video.py 将帧流写入 FFmpeg，ffprobe 完整读帧后从同目录临时路径硬链接交付。恒帧率 WebP 走独立转换分支，不加载神经网络。依赖入口为 plugins.go 中的 animate。见 [操作和环境](animate.md)。仅二进制嵌入代码，模型、个人素材和输出留在本地。

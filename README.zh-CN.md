@@ -14,6 +14,17 @@
 
 **本地动漫引擎**　[安装模型与使用说明](docs/anime.md) · RIFE 4.26 补帧 → AnimeVideo V3 超分到 4K。模型另装，支持离线处理。
 
+## 一张动漫图做绿幕 MP4 · 本地 0.8.0 版
+
+第一条命令用单人立绘生成 5 秒绿幕视频，嘴部微动设为 23%。第二条把已有恒帧率 WebP 转成剪映用 MP4，保留动作时序。去掉 `--run` 可先预检。两种方式都保留原分辨率。
+
+```sh
+vcut animate portrait.png green.mp4 --talk 23 --run
+vcut animate previous.webp edit.mp4 --from-webp --run
+```
+
+实测两段绿幕视频均为 20 fps、100 帧。金色逆光样例输出 890 × 500，虹彩特写输出 1920 × 1080。 [环境和参数](docs/animate.md)
+
 ## 回放和变速运镜
 
 先用 `vcut fx list` 浏览[特效池](docs/effects.md)。准备一个干净单镜 shot.mp4，安装 FFmpeg 和[动漫引擎的 Python 环境](docs/anime.md)。下面两段静音预览使用同一原片、相同帧数，`--draft` 仅选取最近帧，无需模型权重。

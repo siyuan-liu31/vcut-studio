@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.0 · Unreleased / 本地开发版
+
+- Add offline `vcut animate` with green-screen MP4, RGB lossless encoding and timed WebP conversion.
+- 增加单图动漫微动、绿幕收边和 MP4 导出。已有恒帧率 WebP 可直接转 MP4。
+
 ## v0.7.1 · 2026-12-21 · Beat timing and English guides
 
 - Freeze and recoil now honor the selected impact. Duplicate removal preserves the chosen pose. Match cuts accept exact scale and position limits. Review-only shots skip extraction.

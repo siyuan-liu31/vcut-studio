@@ -20,6 +20,17 @@ OS と CPU に合うファイルを選び、SHA256SUMS で検証してから展�
 
 [インストール](#ソースからビルド) · [編集を試す](#まずは-2-秒の動画を作ってみる) · [Codex で使う](#codex-で使う) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
 
+## イラストからグリーンバック MP4 を作る · ローカル版 0.8.0
+
+1 枚の立ち絵を元の解像度で動画にします。2 行目は既存のアニメーション WebP 用です。`--run` を省くと事前確認できます。
+
+```sh
+vcut animate portrait.png green.mp4 --talk 23 --run
+vcut animate previous.webp edit.mp4 --from-webp --run
+```
+
+テストでは、逆光のポートレートを 890 × 500、瞳のアップを 1920 × 1080 で出力しました。どちらも 20 fps で全 100 フレームです。 [設定](docs/animate.md)
+
 ## 色調スタイルを保存する
 
 VCut と FFmpeg を用意し、ref.mp4 を参照動画、shot.mp4 を未調整の素材に置き換えます。基本機能にモデルは不要です。

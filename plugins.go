@@ -64,9 +64,11 @@ func upgradeHF(v string) error {
 }
 
 var features = map[string]string{
-	"vision": "ffmpeg ffprobe vision",
-	"color":  "ffmpeg ffprobe lut3d haldclut libx264 lutrgb gblur blend unsharp noise vignette lutyuv",
-	"anime":  "ffmpeg ffprobe anime", "topaz": "ffprobe topaz", "svfi": "ffprobe svfi", "enhance": "ffprobe topaz svfi",
+
+	"animate": "ffmpeg ffprobe libx264 mado",
+	"vision":  "ffmpeg ffprobe vision",
+	"color":   "ffmpeg ffprobe lut3d haldclut libx264 lutrgb gblur blend unsharp noise vignette lutyuv",
+	"anime":   "ffmpeg ffprobe anime", "topaz": "ffprobe topaz", "svfi": "ffprobe svfi", "enhance": "ffprobe topaz svfi",
 	"sttn": "sttn-auto sttn-det", "sttn-auto": "sttn-auto", "sttn-det": "sttn-det",
 	"repair": "ffmpeg ffprobe repair-video", "raft": "raft",
 	"ocr": "ffmpeg ffprobe swift-vision", "lama": "lama",
@@ -83,9 +85,9 @@ func requirement(name string) (bool, string) {
 		detail, err := exec.Command("ffmpeg", "-hide_banner", "-h", "filter=haldclut").CombinedOutput()
 		_, sync, ok := strings.Cut(string(detail), "ts_sync_mode")
 		return err == nil && ok && contains(sync, "nearest"), "动态调色需要支持 haldclut 的 ts_sync_mode=nearest 的 FFmpeg"
-	case "lut3d", "libx264", "lutrgb", "gblur", "blend", "unsharp", "noise", "vignette", "lutyuv":
+	case "lut3d", "libx264", "libx264rgb", "lutrgb", "gblur", "blend", "unsharp", "noise", "vignette", "lutyuv":
 		option := "-filters"
-		if name == "libx264" {
+		if name == "libx264" || name == "libx264rgb" {
 			option = "-encoders"
 		}
 		output, e := exec.Command("ffmpeg", "-hide_banner", option).Output()
@@ -100,6 +102,8 @@ func requirement(name string) (bool, string) {
 		return lamaCheck()
 	case "swift-vision":
 		return runtime.GOOS == "darwin" && exec.Command("swift", "--version").Run() == nil, "安装 macOS Swift 和 Vision 支持"
+	case "mado":
+		return animateCheck()
 	case "vision":
 		return visionCheck()
 	case "anime":
