@@ -1,8 +1,14 @@
-# VCut Studio
+<p align="center">
+  <img src="docs/brand/vcut.svg" width="184" height="184" alt="VCut Studio のロゴ。フィルムと再生マークを組み合わせた V">
+</p>
+
+<h1 align="center">VCut Studio</h1>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</p>
 
 **海辺で撮ったあのカット。ファイル名まで覚えていますか？**
-
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 **[VCut v0.8.1 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.8.1)** · macOS / Windows / Linux
 

@@ -4,7 +4,7 @@
 
 install.go 安装内嵌的 npm 锁文件及精简 Skill。Codex 直接注册同一连接器，绕过 Go 封装也能核对任务。update.go 维护用户私有副本。libtv.go 只调用官方可执行文件，generate 读取单节点两次，指纹绑定配置与估算。不能通过裸 --run 提交。旧 cutcli 命令走外部进程。
 
-更改入口时同步 help.go 和 skills/vcut。构建与测试见 README。包内容由 package.py 白名单决定，不加入用户配置、媒体、登录信息和 node_modules。
+更改入口时同步 help.go 和 skills/vcut。构建与测试见 README。包内容由 package.py 白名单决定，不加入用户配置、媒体、登录信息和 node_modules。各语言 README 共用 [VCut 图标](brand/vcut.svg)，由 package.py 的 common 清单随每个平台包及源码包分发。
 
 0.2.0 新增 find.go。默认从明确配置的可信目录加载 manjian 现有模块。assetctl 与夸克分别走独立 CLI，只选一个后端，索引不自动更新。夸克按 JSONL 的 result 与 artifact 解析，保留 notice。媒体用 media.go 执行本地 FFmpeg，校验生成结果后再交付。plugins.go 定义各功能的依赖和 HyperFrames 接口。缺依赖用 E_DEP，不能转其它付费服务重做。外部 Skill、账号、工具二进制和库路径不进入分发包。
 

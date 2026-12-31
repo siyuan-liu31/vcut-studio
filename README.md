@@ -1,6 +1,12 @@
-# VCut Studio
+<p align="center">
+  <img src="docs/brand/vcut.svg" width="184" height="184" alt="VCut Studio filmstrip V with a play button">
+</p>
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+<h1 align="center">VCut Studio</h1>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</p>
 
 **Find a shot from a still. Cut it to the beat. Finish in 4K.** VCut is a local video CLI for editors and coding agents. Search across folders, preview a speed ramp, match a reference grade and render the shots you approve. The offline workflow needs no account.
 

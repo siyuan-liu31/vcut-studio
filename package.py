@@ -11,6 +11,7 @@ sources = ['animate.go', 'animate_worker.py', 'animate_video.py', 'animate_playe
            'captions.go', 'captions_test.go', 'topaz.go', 'svfi.go', 'enhance.go', 'enhance_test.go', 'retime.go', 'retime_test.go', 'anime.go', 'anime_test.go', 'anime_worker.py', 'index.go', 'local_search.go', 'index_test.go', 'find.go', 'plugins.go', 'media.go', 'plugins_test.go', 'run.go', 'vcut_test.go', 'go.mod', 'go.sum', 'package.json', 'package-lock.json',
            '.gitignore', 'build.sh', 'package.py', 'docs/llm-wiki.md', '.github/workflows/test.yml']
 common += [
+           'docs/brand/vcut.svg',
            'skills/vcut/SKILL.md', 'skills/vcut/agents/openai.yaml',
            'skills/remove-video-watermark/SKILL.md',
            'skills/remove-video-watermark/agents/openai.yaml',

@@ -1,6 +1,12 @@
-# VCut Studio
+<p align="center">
+  <img src="docs/brand/vcut.svg" width="184" height="184" alt="VCut Studio 标志，胶片和播放键组成字母 V">
+</p>
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+<h1 align="center">VCut Studio</h1>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</p>
 
 **用一张截图找回原片，剪出想要的几秒。** VCut 在本地索引视频，支持按画面、文件名、目录和标签找镜头。原片留在原位。
 

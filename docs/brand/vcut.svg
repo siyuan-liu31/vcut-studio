@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="VCut Studio">
+<title>VCut Studio</title>
+<style>@media (prefers-color-scheme:dark){.ink{fill:#f0f3fc}}</style>
+<defs>
+<linearGradient id="hue" x1="12%" y1="95%" x2="84%" y2="6%"><stop offset="0.00" stop-color="#fa253c"/><stop offset="0.50" stop-color="#ff5011"/><stop offset="1.00" stop-color="#ff9c17"/></linearGradient>
+<mask id="cut1"><rect x="-300" y="-300" width="900" height="900" rx="0" fill="white" />
+<g transform="translate(206 55) skewX(-24.5)">
+<rect x="-7" y="-6" width="15" height="12" rx="2" fill="black" />
+</g>
+<g transform="translate(195.45 78) skewX(-24.5)">
+<rect x="-7" y="-6" width="15" height="12" rx="2" fill="black" />
+</g>
+<g transform="translate(184.9 101) skewX(-24.5)">
+<rect x="-7" y="-6" width="15" height="12" rx="2" fill="black" />
+</g>
+<g transform="translate(174.35 124) skewX(-24.5)">
+<rect x="-7" y="-6" width="15" height="12" rx="2" fill="black" />
+</g>
+<g transform="translate(163.8 147) skewX(-24.5)">
+<rect x="-7" y="-6" width="15" height="12" rx="2" fill="black" />
+</g>
+</mask>
+</defs>
+<g transform="translate(0 0)">
+<g mask="url(#cut1)">
+<path class="ink" fill="#141a2a" d="M170 44Q174 36 183 36H236Q244 36 241 43L163 211Q159 220 150 220H121L102 193Z" />
+</g>
+<path fill="url(#hue)" d="M15 43Q12 36 20 36H76Q83 36 87 44L161 215Q158 220 150 220H108Q98 220 94 211Z" />
+</g>
+<g transform="translate(125 72) scale(0.6)">
+<path fill="url(#hue)" d="M-16-24Q-16-30-10-27L30-4Q36 0 30 4L-10 27Q-16 30-16 24Z" />
+</g>
+</svg>
