@@ -55,7 +55,17 @@ local  --id 编号 --offset 数量 --min-seconds 秒 --max-seconds 秒 --resolut
        空格分隔关键词同时匹配相对路径或标签。--similar 见 vcut help similar。
        --show、--person、--action、--tags、--label 在通用库作为关键词。
 clips  --root 素材目录 --show 作品 --person 人物 --action 动作 --id 编号
-       --episode 集数 --label 标签 --group 分组 --tags 画面 --status 状态
+       --episode 集数 --label 标签（可重复，取交集） --group 分组 --tags 画面 --status 状态
+       --timed 含候选动作区间，--reviewed 仅抽帧复核区间（片内毫秒）
+       --must 全部匹配 --any 至少一个 --prefer 优先 --exclude 排除（空格分词或重复，普通素材检索）
+       --hybrid [--suggest] [--compact] 文字检索传 --must 或 --any，原句仅作上下文，补查分列 suggestions
+       --vision recall|rerank|both 仅已索引片段，单列 visual_queue 供看画面复核
+       --visual-text 画面描述 --visual-detail 局部要求（可重复三次） 也支持批量 visual_text、visual_detail
+       --rank-mode precise|balanced|explore 批量默认均衡、单条无种子默认精准。均衡或探索用 --seed 固定种子 --no-history 忽略历史降权
+       --used-ids 已用.json 跳过编号数组（只读） --diverse 相近相关度下优先不同作品
+       --batch 分镜.json [--unique] [--suggest] [--compact] 批量融合查找，JSON 对象数组，返回 batch[].items
+       --semantic auto|on|off|literal  查询语义模式，结构化条件自动返回 diagnostics.agent
+       --order relevance|inventory --diagnostics  查看命中依据、缓存和耗时（新版漫剪工作室）
        --min-seconds 秒 --max-seconds 秒 --offset 条数
        --similar 编号 [--distance 0..100] [--show 作品] 查已有画面指纹
 asset  --library 资产库 --show 作品 --person 人物 --action 动作 --kind 分类

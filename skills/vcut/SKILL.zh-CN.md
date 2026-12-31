@@ -7,6 +7,10 @@ description: 用 vcut 做单图动漫微动、绿幕 MP4，离线索引和检索
 
 - 单张动漫图做动态立绘、木偶微动或绿幕视频时，先查 `vcut help animate` 和 `vcut deps animate`。用 `vcut animate 人物.png 绿幕.mp4` 预检，获准写入后加 `--run`。只交付原尺寸 MP4，不降分辨率，不交付网页或 WebP。默认纯绿背景并隐藏特效，保留原景用 `--background original`。剪映兼容模式是高画质 H.264，奇数边补 1 像素。需逐像素无损时用 `--lossless`，提醒确认 RGB 解码支持。已有恒帧率 WebP 动图转视频用 `vcut animate 原动图.webp 剪映.mp4 --from-webp --run`，不重新生成动作。核对回执帧数、尺寸、眼部和发梢，离线完成。
 - 通用库用 `vcut index --list` 查看名称，`vcut find 关键词 --index 库名` 明确指定。仅在要求建库时执行 `vcut index 目录 --name 库名`。时长查询加 --probe，相似画面建库加 --visual。已有通用库用 --refresh，参考图检索用 `vcut similar 图片 --index 库名`。词库只扩展文本匹配。
+- 仅已建图文索引的小批量素材能进入 --vision both 的 visual_queue。每镜提供 visual_text 和最多三条 visual_detail。查 visual_status 覆盖与证据缺项，候选须看画面复核。
+- 支持时批量默认 balanced，保留 ranking.seed 以便 --seed 回放。固定排序用 --rank-mode precise，找替代用 explore。在工作室另用 python3 -m manjian.usage 记录不同阶段，只有实际入剪的编号可以记为 selected。
+- 多分镜先确认支持 --batch。使用 `vcut find --source clips --batch shots.json --unique --diverse --compact`。数组每项传 must 或 any，可带 key、query、prefer、exclude、show、person、limit。用 --used-ids 传本作品已采用的编号数组。复核 batch[].items，缺素材再试 --suggest，禁止将 suggestions 直接入剪。
+- 本地漫剪库的 Agent 查询可先查 `vcut help find`。支持时用 `--source clips`，作品、人物另传，--must 全部命中，--any 至少一个，--prefer 优先，--exclude 排除。读取 diagnostics.agent 与 items[].evidence，保留硬条件并核实画面。
 - 找素材先用 `vcut find 关键词 --limit 5`，已有片段按零秒起算。画面相似用 --similar 编号。按作品、人物、动作找原片时间段用 --source asset，sourceRange 单位为微秒。未命中不要自动建索引、联网或转存。
 - 用户指定夸克时，先读 quarkclouddrive Skill 并按其说明检查安装、处理会话参数和通知。使用 `vcut quark search 关键词`，按需传 VCUT_QUARK_SESSION_INPUT、VCUT_QUARK_SESSION_ID 和 VCUT_QUARK_UPDATED。凭据由官方 CLI 管理。非空 notice.text 原样转达。
 - 整片去字幕、角标先读 `vcut help repair`，查 `vcut deps repair ocr lama`。用 `vcut repair subtitles 原片 输出` 预检下部对白，watermark 去角标，both 同时处理，写入另存加 --run。默认 auto 同镜头对齐、借帧、插值或补绘。检查 ranges 后按需指定 --protect、--roi、--start、--end、--method。全片去字幕默认移除独立字幕轨，需保留时 --tracks keep。片长不变。手动 PNG 用 repair fill。复查 verification、colorCheck 和 repair ocr，再看运动轮廓与切镜残字。

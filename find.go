@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -31,14 +32,34 @@ func quarkCmd(a []string) *exec.Cmd {
 func findCmd(a []string) (*exec.Cmd, string, error) {
 	opts := map[string]string{}
 	keyword := ""
+	var details []string
+	switches := []string{"diagnostics", "timed", "reviewed", "hybrid", "suggest", "compact", "unique", "diverse", "no-history"}
 	for i := 0; i < len(a); i++ {
 		if strings.HasPrefix(a[i], "--") {
 			k := strings.TrimPrefix(a[i], "--")
+			if slices.Contains(switches, k) {
+				opts[k] = "true"
+				continue
+			}
 			i++
-			if i >= len(a) || opts[k] != "" || strings.TrimSpace(a[i]) == "" || strings.HasPrefix(a[i], "-") {
+			if i >= len(a) || strings.TrimSpace(a[i]) == "" || strings.HasPrefix(a[i], "-") {
 				return nil, "", fmt.Errorf("检查 --%s 参数", k)
 			}
-			opts[k] = a[i]
+			switch k {
+			case "visual-detail":
+				if len(details) >= 3 {
+					return nil, "", fmt.Errorf("--visual-detail 最多三条")
+				}
+				details = append(details, a[i])
+				opts[k] = "true"
+			case "label", "must", "any", "prefer", "exclude":
+				opts[k] = strings.TrimSpace(opts[k] + " " + strings.TrimSpace(a[i]))
+			default:
+				if opts[k] != "" {
+					return nil, "", fmt.Errorf("重复参数 --%s", k)
+				}
+				opts[k] = a[i]
+			}
 		} else {
 			if keyword != "" || strings.HasPrefix(a[i], "-") {
 				return nil, "", fmt.Errorf("关键词请放在同一对引号内")
@@ -71,10 +92,45 @@ func findCmd(a []string) (*exec.Cmd, string, error) {
 			args = []string{"--id", id}
 			add("distance", "max-distance")
 		} else {
+			if (len(details) > 0 || opts["visual-text"] != "") && opts["vision"] == "" {
+				return nil, "", fmt.Errorf("画面描述需要 --vision")
+			}
+			if opts["unique"] != "" && opts["batch"] == "" {
+				return nil, "", fmt.Errorf("--unique 仅支持 --batch")
+			}
+			if opts["rank-mode"] == "precise" && opts["seed"] != "" {
+				return nil, "", fmt.Errorf("--rank-mode precise 不支持 --seed")
+			}
+			if opts["timed"] != "" || opts["reviewed"] != "" {
+				for _, k := range strings.Fields("must any prefer exclude hybrid batch suggest compact unique diverse vision rank-mode seed no-history used-ids") {
+					if opts[k] != "" {
+						return nil, "", fmt.Errorf("区间查询不支持 --%s", k)
+					}
+				}
+			}
+			for _, k := range switches {
+				if take(k) != "" {
+					args = append(args, "--"+k)
+				}
+			}
+			for _, field := range []string{"batch", "used-ids"} {
+				if file := take(field); file != "" {
+					abs, err := filepath.Abs(file)
+					if err != nil {
+						return nil, "", err
+					}
+					args = append(args, "--"+field, abs)
+				}
+			}
 			if keyword != "" {
 				args = append(args, keyword)
 			}
-			for _, k := range strings.Fields("id person action label tags episode status group offset min-seconds max-seconds") {
+			if take("visual-detail") != "" {
+				for _, term := range details {
+					args = append(args, "--visual-detail", term)
+				}
+			}
+			for _, k := range strings.Fields("id person action label tags episode status group offset min-seconds max-seconds order must any prefer exclude semantic rank-mode seed vision visual-text") {
 				add(k, k)
 			}
 		}
@@ -182,10 +238,61 @@ func quarkResults(b []byte, limit int) (M, error) {
 	}
 	return out, nil
 }
+
+// Keep strict matches, suggestions and visual review candidates separate.
+func validClipPage(page M) bool {
+	for _, key := range []string{"items", "suggestions", "visual_queue"} {
+		v, ok := page[key]
+		if !ok && key != "items" {
+			continue
+		}
+		rows := asList(v)
+		if rows == nil {
+			return false
+		}
+		for _, row := range rows {
+			if obj(row) == nil {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func validHybridResult(r M) bool {
+	if r["source"] != "clips" {
+		return false
+	}
+	batch, batched := r["batch"]
+	if !batched {
+		return validClipPage(r)
+	}
+	pages := asList(batch)
+	if _, single := r["items"]; single || len(pages) == 0 {
+		return false
+	}
+	seen := make(map[string]bool, len(pages))
+	for _, value := range pages {
+		page := obj(value)
+		key, _ := page["key"].(string)
+		if strings.TrimSpace(key) == "" || seen[key] || !validClipPage(page) {
+			return false
+		}
+		seen[key] = true
+	}
+	return true
+}
+
 func localResults(b []byte, source string) (M, error) {
 	var r M
 	if e := json.Unmarshal(b, &r); e != nil {
 		return nil, e
+	}
+	if source == "clips" && r["hybrid"] == true {
+		if !validHybridResult(r) {
+			return nil, fmt.Errorf("融合检索回执格式不匹配")
+		}
+		return r, nil
 	}
 	var data M
 	var rows []any
@@ -201,6 +308,9 @@ func localResults(b []byte, source string) (M, error) {
 	}
 	out := pick(data, "total", "next_cursor", "offset", "reference", "skipped", "asset_id", "revision", "files", "segment")
 	out["source"] = source
+	if source == "clips" && data["diagnostics"] != nil {
+		out["diagnostics"] = data["diagnostics"]
+	}
 	if data["asset_id"] != nil {
 		return out, nil
 	}
@@ -211,6 +321,13 @@ func localResults(b []byte, source string) (M, error) {
 	for _, v := range rows {
 		x := obj(v)
 		row := pick(x, "id", "revision", "path", "title", "kind", "work", "show", "episode", "seconds", "person", "action", "status", "distance")
+		if source == "clips" {
+			for _, key := range []string{"matched_by", "provenance", "supplement", "intervals", "evidence"} {
+				if x[key] != nil {
+					row[key] = x[key]
+				}
+			}
+		}
 		if seg := obj(x["segment"]); seg != nil {
 			row["sourceRange"] = pick(seg, "source_id", "source_revision", "start_us", "end_us")
 		}

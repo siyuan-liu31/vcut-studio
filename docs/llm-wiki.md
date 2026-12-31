@@ -1,10 +1,12 @@
 # VCut Studio 维护索引
 
-校准于 2026-12-20。入口 main.go 调用 Go MCP SDK 和官方 Node STDIO。parse.go 解析业务参数，run.go 仅跟随同一任务或导出请求的心跳。操作卡片和审批返回 E_INPUT。错误恢复不自动重发写入。工具目录来自运行时 mcp-catalog.json，更新后通过 vcut tools 和 vcut help 名称 --schema 检查变化。
+入口与检索校准于 2027-01-01。入口 main.go 调用 Go MCP SDK 和官方 Node STDIO。parse.go 解析业务参数，run.go 仅跟随同一任务或导出请求的心跳。操作卡片和审批返回 E_INPUT。错误恢复不自动重发写入。工具目录来自运行时 mcp-catalog.json，更新后通过 vcut tools 和 vcut help 名称 --schema 检查变化。
 
 install.go 安装内嵌的 npm 锁文件及精简 Skill。Codex 直接注册同一连接器，绕过 Go 封装也能核对任务。update.go 维护用户私有副本。libtv.go 只调用官方可执行文件，generate 读取单节点两次，指纹绑定配置与估算。不能通过裸 --run 提交。旧 cutcli 命令走外部进程。
 
 更改入口时同步 help.go 和 skills/vcut。构建与测试见 README。包内容由 package.py 白名单决定，不加入用户配置、媒体、登录信息和 node_modules。各语言 README 共用 [VCut 图标](brand/vcut.svg)，由 package.py 的 common 清单随每个平台包及源码包分发。
+
+2026-12-29 本地 clips 检索支持 --must、--any、--prefer、--exclude 和 --semantic。find.go 只负责转发和保留 diagnostics.agent 与 items[].evidence，业务规则在工作室中。其他后端不消费这些参数。
 
 0.2.0 新增 find.go。默认从明确配置的可信目录加载 manjian 现有模块。assetctl 与夸克分别走独立 CLI，只选一个后端，索引不自动更新。夸克按 JSONL 的 result 与 artifact 解析，保留 notice。媒体用 media.go 执行本地 FFmpeg，校验生成结果后再交付。plugins.go 定义各功能的依赖和 HyperFrames 接口。缺依赖用 E_DEP，不能转其它付费服务重做。外部 Skill、账号、工具二进制和库路径不进入分发包。
 
@@ -87,3 +89,9 @@ freeze 和 recoil 按镜内 impact 分配停留或短退，重音后至少留两
 animate.go 负责预检、参数与路径，默认不写文件。animate_worker.py 用本机 CPU 定位面部和分割主体，按哈希核对权重。animate_player.js 与 MADO 的 motion.js 保持一致，通过离线 Chromium WebGL 2 在原图尺寸渲染。animate_video.py 将帧流写入 FFmpeg，ffprobe 完整读帧后从同目录临时路径硬链接交付。恒帧率 WebP 走独立转换分支，不加载神经网络。依赖入口为 plugins.go 中的 animate。见 [操作和环境](animate.md)。仅二进制嵌入代码，模型、个人素材和输出留在本地。
 
 0.8.1 的 animate_video.py 按帧序号和帧率计算动画时间，按整段时长四舍五入眨眼次数。WebP 同时检查单帧时长和累计时间戳。Linux CI 通过 animate_test.py 检查计时、奇数尺寸和 RGB 逐像素一致性，无需下载模型。
+
+本地 clips 支持 --batch、--hybrid、--suggest、--unique、--compact、--used-ids 和 --diverse。find.go 在切换工作目录前解析输入路径，保留工作室独立的 items 和 suggestions。批量响应以 batch 为根列表。find.go 校验每一组唯一的 key、必需的 items 和可选的 suggestions、visual_queue，格式错误返回 E_SEARCH。互斥的区间与融合参数在启动后端前返回 E_USAGE。
+
+--rank-mode、--seed、--no-history 用于动态选片。ranking 返回模式、种子与历史、指纹状态。使用记录由工作室单独写入。
+
+clips 的 --vision recall、rerank 或 both 由工作室返回独立 visual_queue 与 visual_status，不替换文字侧 items。图文索引在工作室侧单独构建。

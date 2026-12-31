@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- Reject incompatible clip search options and malformed hybrid responses. Keep search regression tests in the source package.
+
+- Add optional Manjian clip-image retrieval and multi-frame review queues with index coverage diagnostics.
+
+- Support seeded precise, balanced and exploratory clip ranking, with optional project history weighting in Manjian.
+
+- Add read-only Manjian batch search, hybrid ranking, separate review suggestions, compact evidence, title diversity and per-project ID exclusions.
+
+- Support clip-relative action intervals in Manjian searches with --timed or --reviewed.
+
+- Add Manjian clip match evidence, provenance, repeated labels, order options and query diagnostics.
+
+- Add structured Manjian clip filters and pass per-result evidence and retry diagnostics to agents.
+
 ## v0.8.1 · 2026-12-25 · Animation timing fixes
 
 - Keep motion speed independent of clip length. Round blink counts across the clip, including zero.
