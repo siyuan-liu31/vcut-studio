@@ -10,9 +10,9 @@
 
 **海辺で撮ったあのカット。ファイル名まで覚えていますか？**
 
-**[VCut v0.8.1 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.8.1)** · macOS / Windows / Linux
+**[VCut v0.9.0 をダウンロード](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.9.0)** · macOS / Windows / Linux
 
-**v0.8.1** では、イラストからグリーンバック MP4 を作成できます。RGB の可逆圧縮と固定フレームレートのアニメーション WebP の MP4 変換にも対応します。[セットアップ](docs/animate.md)
+**v0.9.0 · カットをまとめて検索。** 対応する Manjian 環境で `vcut find --source clips --batch shots.json --suggest --compact` を実行すると、条件に一致した結果と追加候補を分けて確認できます。オプションは `vcut help find` を参照してください。
 
 **参照動画の色を別の動画にも。** スタイルをローカルに保存し、強度を比較できます。素材を替えるとショットごとに再照合します。　[スタイルの導入](docs/color.md#本机调色风格库) · [任意の視覚モデル](docs/color.md#安装可选模型)
 
@@ -26,7 +26,7 @@ OS と CPU に合うファイルを選び、SHA256SUMS で検証してから展�
 
 [インストール](#ソースからビルド) · [編集を試す](#まずは-2-秒の動画を作ってみる) · [Codex で使う](#codex-で使う) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ja.md)
 
-## イラストからグリーンバック MP4 を作る · v0.8.1
+## イラストからグリーンバック MP4 を作る
 
 1 枚の立ち絵を元の解像度で動画にします。2 行目は既存のアニメーション WebP 用です。`--run` を省くと事前確認できます。
 

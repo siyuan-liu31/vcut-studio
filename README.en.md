@@ -10,13 +10,15 @@
 
 **Find a shot from a still. Cut it to the beat. Finish in 4K.** VCut is a local video CLI for editors and coding agents. Search across folders, preview a speed ramp, match a reference grade and render the shots you approve. The offline workflow needs no account.
 
-**[Download v0.8.1](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.8.1)** · [Two-second demo](#try-a-two-second-edit) · [Codex skills](#with-codex) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow) · [MIT](LICENSE)
+**[Download v0.9.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.9.0)** · [Two-second demo](#try-a-two-second-edit) · [Codex skills](#with-codex) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow) · [MIT](LICENSE)
+
+**New in v0.9.0** · Search multiple shots at once with `vcut find --source clips --batch shots.json --suggest --compact`. A compatible Manjian installation is required. Review suggestions and visual matches separately from strict matches. Run `vcut help find` for options.
 
 ![A head turn at quarter speed, original sampling on the left and refined motion on the right](docs/showcase/turn.webp)
 
 Watch the hair cross the shoulder. The left side repeats drawings. The right side uses interpolation and a beat-aligned time map before upscaling. [See three more clips, a ghosting failure and 18 timed runs](https://github.com/siyuan-liu31/vcut-studio/tree/v0.7.1/docs/benchmarks/anime-4k).
 
-## Animate an anime portrait · v0.8.1
+## Animate an anime portrait
 
 Start with a single still. Export a silent green-screen MP4 at the source resolution. Use the second command for an existing animated WebP. Omit `--run` to check the plan.
 

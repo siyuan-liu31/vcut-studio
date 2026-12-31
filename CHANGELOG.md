@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.9.0 · 2027-01-01 · Batch clip search
+
+- 新版漫剪工作室支持按人物、作品和动作批量找镜头。严格命中、补查建议和可选的图文复核队列分开返回，可用种子复现排序。
+- 增加 V 字胶片图标，随各平台包和源码包提供。
 
 - Reject incompatible clip search options and malformed hybrid responses. Keep search regression tests in the source package.
 
