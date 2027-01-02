@@ -11,8 +11,10 @@ import (
 	"strings"
 )
 
-func probe(path string) (M, error) {
-	b, e := exec.Command("ffprobe", "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration,size:stream=codec_type,codec_name,width,height,avg_frame_rate", "-of", "json", path).Output()
+func probe(path string) (M, error) { return probeDetails(path, false) }
+
+func probeDetails(path string, streamTimes bool) (M, error) {
+	b, e := exec.Command("ffprobe", "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration,size:stream=codec_type,codec_name,width,height,avg_frame_rate,duration", "-of", "json", path).Output()
 	if e != nil {
 		return nil, fmt.Errorf("ffprobe 无法读取文件 %w", e)
 	}
@@ -24,6 +26,9 @@ func probe(path string) (M, error) {
 	for _, v := range asList(r["streams"]) {
 		s := obj(v)
 		k := str(s["codec_type"])
+		if streamTimes && (k == "audio" || k == "video") && info[k] == nil {
+			info[k+"Duration"] = s["duration"]
+		}
 		if k == "video" && info[k] == nil {
 			info[k] = pick(s, "width", "height", "codec_name", "avg_frame_rate")
 		}

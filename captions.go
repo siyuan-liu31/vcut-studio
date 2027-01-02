@@ -413,8 +413,8 @@ func captionPath(base, path string, output bool) (string, error) {
 	return abs, nil
 }
 
-func writeCaptionCopy(dest string, doc M) error {
-	f, e := os.CreateTemp(filepath.Dir(dest), ".vcut-captions-*")
+func writeNewJSON(dest string, doc M) error {
+	f, e := os.CreateTemp(filepath.Dir(dest), ".vcut-json-*")
 	if e != nil {
 		return e
 	}
@@ -482,7 +482,7 @@ func applyCaptionPreset(base string, args []string) (M, error) {
 	}
 	res := M{"state": "dry_run", "sent": false, "preset": p.Name, "tracks": ids, "captions": count, "output": dest}
 	if *run {
-		if err := writeCaptionCopy(dest, d); err != nil {
+		if err := writeNewJSON(dest, d); err != nil {
 			return nil, err
 		}
 		res["state"] = "saved"

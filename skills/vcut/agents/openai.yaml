@@ -1,4 +1,4 @@
 interface:
   display_name: "VCut Studio"
-  short_description: "Animate portraits, export green-screen MP4 and edit clips"
+  short_description: "Edit clips, animate portraits and convert singing voices"
   default_prompt: "Use $vcut to find three short backlit clips in my local index and list their durations."

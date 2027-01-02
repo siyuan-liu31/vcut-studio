@@ -1,10 +1,11 @@
 ---
 name: vcut
-description: 用 vcut 做单图动漫微动、绿幕 MP4，离线索引和检索任意视频目录、找漫剪素材、搜索夸克网盘和本地资产库，剪片、抽帧、去字幕和水印、参考视频调色与 LUT、RIFE 4.26 补帧、AnimeVideo V3 4K 超分、Topaz 和 SVFI、检查 HyperFrames、导出剪映工程及处理 LibTV 视频任务。
+description: 用 vcut 做歌曲换音色、参考音色转换、Seed-VC 换声、分离人声、保留伴奏、单图动漫微动、绿幕 MP4，离线索引和检索任意视频目录、找漫剪素材、搜索夸克网盘和本地资产库，剪片、抽帧、去字幕和水印、参考视频调色与 LUT、RIFE 4.26 补帧、AnimeVideo V3 4K 超分、Topaz 和 SVFI、检查 HyperFrames、导出剪映工程、编辑 CapCut 国际版云草稿及处理 LibTV 视频任务。
 ---
 
-以用户授权的工程和素材为准。只咨询不启动业务。优先用 Shell 执行 `vcut`。剪映任务默认调用官方 MCP，LibTV 任务使用官方 CLI。需要参数时只读 `vcut help <命令>`，不要遍历工具或默认加 --raw。
+以用户授权的工程和素材为准。只咨询不启动业务。优先用 Shell 执行 `vcut`。新时间线查 `vcut editor` 和 `vcut help timeline`，只选剪映 OTIOZ（含完整素材）、CapCut STDraft（已有素材 ID）或本地 MP4 之一。续剪沿用原端。仅发布或命令缺失时操作界面。剪映在线任务用官方 MCP，LibTV 任务使用官方 CLI。需要参数时只读 `vcut help <命令>`，不要遍历工具或默认加 --raw。
 
+- 本地换声用获准的音频，查 `vcut deps voice` 和 `vcut help voice`。用 `vcut voice convert 歌曲.mp3 --reference 参考.wav --output 混音.wav` 预检，通过后加 `--run`。默认保留伴奏，核对时长、串音和削波。缺依赖不转云端。
 - 单张动漫图做动态立绘、木偶微动或绿幕视频时，先查 `vcut help animate` 和 `vcut deps animate`。用 `vcut animate 人物.png 绿幕.mp4` 预检，获准写入后加 `--run`。只交付原尺寸 MP4，不降分辨率，不交付网页或 WebP。默认纯绿背景并隐藏特效，保留原景用 `--background original`。剪映兼容模式是高画质 H.264，奇数边补 1 像素。需逐像素无损时用 `--lossless`，提醒确认 RGB 解码支持。已有恒帧率 WebP 动图转视频用 `vcut animate 原动图.webp 剪映.mp4 --from-webp --run`，不重新生成动作。核对回执帧数、尺寸、眼部和发梢，离线完成。
 - 通用库用 `vcut index --list` 查看名称，`vcut find 关键词 --index 库名` 明确指定。仅在要求建库时执行 `vcut index 目录 --name 库名`。时长查询加 --probe，相似画面建库加 --visual。已有通用库用 --refresh，参考图检索用 `vcut similar 图片 --index 库名`。词库只扩展文本匹配。
 - 仅已建图文索引的小批量素材能进入 --vision both 的 visual_queue。每镜提供 visual_text 和最多三条 visual_detail。查 visual_status 覆盖与证据缺项，候选须看画面复核。
@@ -42,8 +43,9 @@ description: 用 vcut 做单图动漫微动、绿幕 MP4，离线索引和检索
 - 按相同时间戳对照眼睛、发丝、手指和遮挡边缘。检查重复、双影、锐化白边、动作峰值与切点。局部返修时核对源文件哈希、音频、时间轴和改动帧范围。使用剪映漫剪 Skill 时，详细判断见其 references/edit.md 的「补帧与超分」。
 - 同一部漫剪只用一个剪映项目。首版用项目自带时间线，粗剪返修、精修和后续版本在原项目内各新增一条命名时间线，保留旧版。重试先查版本和时间线 ID，避免重复创建。无法选定目标时间线时暂停写入，不新建项目或覆盖原版。默认用本地脚本核对时间线和文件引用完整性。除非用户另有要求，不补导入或检查左侧素材箱，不为此操作剪映界面。
 - 查找剪映工程用 `vcut list --query 名称`，只在 totalMatched 为 1 或已确认 ID 时选中。保留 kind，工程 ID、工作区 ID 和任务 ID 分开使用。
-- 首次传创作任务前，运行 `vcut notice` 并将告知原样展示给用户。只在用户授权任务、素材发送和相应费用后提交。遵守项目的模型、参考素材和计费限制，不能核对时先给计划。
-- 多轨用 `vcut ai edit 工程ID --text 原话 --submit`，新作用 create，素材逐个 --file。Hub 用 `vcut hub`，画布需同一对话实际可见后按官方回执续接。使用稳定的 --request-id。导出单独用 `vcut export 工程ID --confirm`，只在明确要求时执行。
+- 仅用国际版时读 `vcut help capcut`。上传、云端修改和费用获准后再加 --execute，勿重复提交。
+- 首次向剪映传创作任务前，运行 `vcut notice` 并将告知原样展示给用户。只在用户授权任务、素材发送和相应费用后提交。遵守项目的模型、参考素材和计费限制，不能核对时先给计划。
+- 已授权的剪映 AI 多轨任务用 `vcut ai edit 工程ID --text 原话 --submit`，新作用 create，素材逐个 --file。Hub 用 `vcut hub`，画布需同一对话实际可见后按官方回执续接。使用稳定的 --request-id。导出单独用 `vcut export 工程ID --confirm`，只在明确要求时执行。
 - 让原进程等待。中断时用 `vcut task wait 任务ID --kind editor或hub`。不得重新发起结果未知的任务。需要付款、登录、切换、问答、生成或权限决定时停下交给用户，未确认不代答。核对 answer 是否仍在提问。
 - 出错保留 code、nativeCode 和 ID。按回执 mcp 字段用 Codex 的 jianying 官方工具直接核对，仅读取必要状态。需原生卡片或明确指定直连时直接用官方 MCP。无卡片支持时说明限制。仅对未发送且已获授权的操作使用原参数。不要在错误后转 cutcli 重做。
 - 仅旧脚本或明确要求的底层时间轴参数用 `vcut legacy` 或原 cutcli。不要把预览当导出。交付只报告结果、文件、阻塞和需要决定的事项。

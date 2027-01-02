@@ -1,6 +1,6 @@
 ---
 name: vcut
-description: Operate VCut for anime portrait animation, green-screen MP4, local video search, editing, overlay repair, shot matching, color styles, motion planning, RIFE interpolation, AnimeVideo V3 upscaling, captions, Jianying and LibTV integrations.
+description: Use VCut for local singing voice conversion (Seed-VC, 歌曲换音色、换声、分离人声、保留伴奏), anime portrait animation, green-screen MP4, local video search, editing, overlay repair, shot matching, color styles, motion planning, RIFE interpolation, AnimeVideo V3 upscaling, captions, Jianying, CapCut and LibTV integrations.
 ---
 
 # VCut Studio
@@ -9,6 +9,9 @@ Respond in the user’s language. Use this guide in any language. For extra deta
 
 ## Scope and tools
 Use the user's authorized sources, project and deliverable. For advice stay read-only. Prefer the installed `vcut` command. Check `vcut version`, `vcut help COMMAND` and `vcut deps COMPONENT` as needed. Report missing prerequisites precisely. Never silently change engine, start a download, upload media or spend credits. Preserve originals, indexes, previous drafts and model installations. Use a fresh output path. For planning commands inspect the plan before `--run`. Some commands such as indexing and media cuts write by default.
+
+## Convert singing voices locally
+For authorized local voice conversion, check `vcut deps voice` and `vcut help voice`. Preflight `vcut voice convert song.mp3 --reference ref.wav --output mix.wav` before `--run`. Keep the backing unless directed. Verify timing, bleed and clipping. Never upload as a fallback.
 
 ## Find and prepare footage
 - List libraries with `vcut index --list`. Search a named index with `vcut find coast --index trip --limit 5`. Only create or refresh an index when requested. Add `--probe` for durations or `--visual` for `vcut similar still.jpg --index trip`. Verify candidates visually. A miss does not authorize searching external services.
@@ -30,6 +33,10 @@ Use `vcut help animate` and `vcut deps animate`. For a single anime portrait, pr
 5. Check actual dimensions, timestamps, drift, duplicate drawings, eye and hair contours, double images, captions and seams. On macOS check `vcut captions presets` and font support before applying a preset to an editable copy. Preserve title styling separately. Report output paths, processing time, remaining issues and any stages skipped.
 
 ## Connected services
-Keep versions as separate timelines in the same confirmed project. Check name, type and ID. For Jianying use the official integration and honor its exact first-use disclosure and approvals. Before a creative submission through VCut, run `vcut notice` and convey it verbatim. Confirm the scope of material transfer, billing and export. Prefer official MCP approval cards. Keep request IDs stable. On uncertainty inspect status and resume the same task using `vcut task wait ID --kind editor` or hub as appropriate. Preserve error codes and IDs. Never resubmit a pending job or fall back to cutcli. Verify the resulting timeline and exported file independently.
+Prefer CLI. For new timelines use `vcut editor` and `vcut help timeline`. Choose one output, Jianying OTIOZ (full sources), CapCut STDraft (existing IDs) or local MP4. Keep existing projects in their original editor. Use UI only for missing steps or platform publishing.
+
+Only for CapCut, read `vcut help capcut`. Confirm uploads, cloud changes and costs before `--execute`. Never retry a pending job.
+
+Keep versions as separate timelines in the same confirmed project. Check name, type and ID. For Jianying use the official integration and honor its exact first-use disclosure and approvals. Before a Jianying creative submission through VCut, run `vcut notice` and convey it verbatim. Confirm the scope of material transfer, billing and export. Prefer official MCP approval cards. Keep request IDs stable. On uncertainty inspect status and resume the same task using `vcut task wait ID --kind editor` or hub as appropriate. Preserve error codes and IDs. Never resubmit a pending job or fall back to cutcli. Verify the resulting timeline and exported file independently.
 
 Use LibTV only when explicitly chosen, via its official CLI. Check the applicable skill, model, resolution, price and permissions before submission. Confirm any use of video as model input. Reuse the returned check for the authorized generation. Track the same job through download and verify its parent project.

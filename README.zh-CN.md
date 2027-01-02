@@ -10,15 +10,21 @@
 
 **用一张截图找回原片，剪出想要的几秒。** VCut 在本地索引视频，支持按画面、文件名、目录和标签找镜头。原片留在原位。
 
-**[下载 VCut v0.9.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.9.0)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
+**[下载 VCut v0.10.0](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.10.0)** · macOS / Windows / Linux　｜　[安装](#安装-vcut) · [运行示例](#先看一次完整流程) · [配合 Codex](#给-codex-使用) · [本地索引](docs/local-index.md) · [MIT](LICENSE)
 
-**v0.9.0 · 按分镜批量找素材。** 已配置新版漫剪工作室时，用 `vcut find --source clips --batch shots.json --suggest --compact` 一次查多镜。严格命中、补查建议和可选的画面复核队列分开显示。参数见 `vcut help find`。
+**v0.10.0** · 用 `vcut editor` 查看配置，按[时间线清单](docs/otioz.md)生成剪映 OTIOZ、CapCut STDraft 或 MP4 预览。
+
+**按分镜批量找素材。** 已配置新版漫剪工作室时，用 `vcut find --source clips --batch shots.json --suggest --compact` 一次查多镜。严格命中、补查建议和可选的画面复核队列分开显示。参数见 `vcut help find`。
 
 **把一条参考片的色调带到下一条视频。** 从自己的视频建立风格，换素材时自动重新分镜匹配。支持本地多强度预览、拖动分屏和保存参数。　[风格库安装与使用](docs/color.md#本机调色风格库) · [视觉模型与参考缓存](docs/color.md#视觉匹配)
 
 **本地去字幕和水印**　自动检测使用 macOS Vision，其他平台可指定 `--roi`。用 `vcut repair subtitles input.mp4 clean.mp4 --run` 自动去对白，换成 watermark 去角标，both 同时处理。默认按镜头选择修复方式，支持 --model 手动指定和 --low-memory 降低显存占用。省略 --run 预检。见[使用方法和模型安装](docs/repair.md)与[去水印和字幕 Skill](skills/remove-video-watermark/SKILL.md)。
 
 **本地动漫引擎**　[安装模型与使用说明](docs/anime.md) · RIFE 4.26 补帧 → AnimeVideo V3 超分到 4K。模型另装，支持离线处理。
+
+用 `vcut voice convert` [在本地给歌曲换音色](docs/voice.md)，保留伴奏或单独导出人声。模型另行配置，可用 `vcut deps voice` 检查。
+
+可按需使用 [CapCut 国际版云剪辑](docs/capcut.md)。用 `vcut capcut doctor` 检查连接，国内剪映命令保持不变。
 
 ## 一张动漫图做绿幕 MP4
 

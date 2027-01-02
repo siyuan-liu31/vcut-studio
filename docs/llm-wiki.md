@@ -1,6 +1,8 @@
 # VCut Studio 维护索引
 
-入口与检索校准于 2027-01-01。入口 main.go 调用 Go MCP SDK 和官方 Node STDIO。parse.go 解析业务参数，run.go 仅跟随同一任务或导出请求的心跳。操作卡片和审批返回 E_INPUT。错误恢复不自动重发写入。工具目录来自运行时 mcp-catalog.json，更新后通过 vcut tools 和 vcut help 名称 --schema 检查变化。
+[新时间线合同](otioz.md) 由 timeline.go 校验轨道、帧范围及 STDraft 快照。editor.go 按后缀、用户偏好和本机配置选路，仅影响新文件。otioz.go 核对素材流和范围并按路径去重打包，timeline_local.go 用 FFmpeg 预览。测试覆盖单端、双端和离线。旧工程命令不经选路，不自动上传或回退。
+
+入口与检索校准于 2027-01-02。国内剪映入口 main.go 调用 Go MCP SDK 和官方 Node STDIO。parse.go 解析业务参数，run.go 仅跟随同一任务或导出请求的心跳。操作卡片和审批返回 E_INPUT。错误恢复不自动重发写入。工具目录来自运行时 mcp-catalog.json，更新后通过 vcut tools 和 vcut help 名称 --schema 检查变化。
 
 install.go 安装内嵌的 npm 锁文件及精简 Skill。Codex 直接注册同一连接器，绕过 Go 封装也能核对任务。update.go 维护用户私有副本。libtv.go 只调用官方可执行文件，generate 读取单节点两次，指纹绑定配置与估算。不能通过裸 --run 提交。旧 cutcli 命令走外部进程。
 
@@ -95,3 +97,11 @@ animate.go 负责预检、参数与路径，默认不写文件。animate_worker.
 --rank-mode、--seed、--no-history 用于动态选片。ranking 返回模式、种子与历史、指纹状态。使用记录由工作室单独写入。
 
 clips 的 --vision recall、rerank 或 both 由工作室返回独立 visual_queue 与 visual_status，不替换文字侧 items。图文索引在工作室侧单独构建。
+
+## 本地歌曲换声
+
+`voice.go` 负责解析 `vcut voice convert`、预检、串行调度和无覆盖交付。内嵌的 `voice_worker.py` 在独立的可信 Python 环境中执行 Kim Vocal 2 分离、Seed-VC 换声、对齐和回混。模型由用户单独提供，不打包。Agent 从 skills/vcut/SKILL.md、`vcut help voice` 和 `vcut plugins` 发现能力，用 `vcut deps voice` 检查依赖。详见[本地换声](voice.md)。
+
+## 2027-01-02 CapCut 国际版
+
+main.go 单独分发 capcut。capcut.go 通过 MCP Streamable HTTP 连接固定官方地址，doctor/tools/schema 仅公开发现，不发送凭据。capcut_auth.go 使用动态注册、回环 OAuth 回调和 S256 PKCE，在系统用户配置目录存取和刷新令牌。capcut_plan.go 负责粗剪、STDraft 版本、渲染及通用调用的默认预检。预检默认只展示 stdraft_json 的大小和摘要，--raw 可展开。capcut_upload.go 只在显式安装时提取并校验官方脚本，上传授权走进程管道。更新上游版本要同步核对包地址、脚本位置、哈希、stdin 协议和返回结构。云端写入不自动重发。见[命令说明](capcut.md)。用 go test -run TestCapcut ./... 离线复测，只有经用户授权才运行账号或素材测试。

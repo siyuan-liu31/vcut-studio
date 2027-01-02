@@ -65,6 +65,7 @@ func upgradeHF(v string) error {
 
 var features = map[string]string{
 
+	"voice":   "ffmpeg ffprobe seed-vc",
 	"animate": "ffmpeg ffprobe libx264 mado",
 	"vision":  "ffmpeg ffprobe vision",
 	"color":   "ffmpeg ffprobe lut3d haldclut libx264 lutrgb gblur blend unsharp noise vignette lutyuv",
@@ -74,13 +75,15 @@ var features = map[string]string{
 	"ocr": "ffmpeg ffprobe swift-vision", "lama": "lama",
 	"local": "", "visual": "ffmpeg ffprobe",
 	"clips": "python3 manjian", "asset": "assetctl", "quark": "node quarkclouddrive",
-	"editor": "node connector", "hf": "node22 hf ffmpeg ffprobe", "media": "ffmpeg ffprobe", "probe": "ffprobe",
+	"otioz": "ffprobe", "capcut": "", "capcut-upload": "capcut-upload", "editor": "node connector", "hf": "node22 hf ffmpeg ffprobe", "media": "ffmpeg ffprobe", "probe": "ffprobe",
 	"cutcli": "cutcli", "libtv": "libtv", "install": "node npm", "codex": "codex", "hf-install": "node22 npm",
 }
 
 func requirement(name string) (bool, string) {
 	path := binary(name)
 	switch name {
+	case "capcut-upload":
+		return ccUploaderReady(), "需要 Node.js 18+ 和 vcut capcut upload-setup --execute"
 	case "haldclut":
 		detail, err := exec.Command("ffmpeg", "-hide_banner", "-h", "filter=haldclut").CombinedOutput()
 		_, sync, ok := strings.Cut(string(detail), "ts_sync_mode")
@@ -102,6 +105,8 @@ func requirement(name string) (bool, string) {
 		return lamaCheck()
 	case "swift-vision":
 		return runtime.GOOS == "darwin" && exec.Command("swift", "--version").Run() == nil, "安装 macOS Swift 和 Vision 支持"
+	case "seed-vc":
+		return voiceCheck()
 	case "mado":
 		return animateCheck()
 	case "vision":
@@ -194,7 +199,7 @@ func deps(args []string) int {
 	return emit(M{"ready": args}, 0)
 }
 func plugins() int {
-	return emit(M{"enhance": M{"anime": len(missing("anime")) == 0, "topaz": len(missing("topaz")) == 0, "svfi": len(missing("svfi")) == 0}, "search": []string{"local", "clips", "asset", "quark"}, "assetctl": assetVersion(), "editor": "jianying MCP", "hf": hfVersion(), "media": "ffmpeg/ffprobe", "cutcli": installed(binary("cutcli")), "libtv": installed(binary("libtv")), "codexOnly": []string{"video-tool:video-understanding"}, "missing": missing("editor", "hf", "media", "libtv", "cutcli", "clips", "asset", "quark")}, 0)
+	return emit(M{"voice": M{"command": "voice convert", "engine": "seed-vc", "ready": len(missing("voice")) == 0}, "enhance": M{"anime": len(missing("anime")) == 0, "topaz": len(missing("topaz")) == 0, "svfi": len(missing("svfi")) == 0}, "search": []string{"local", "clips", "asset", "quark"}, "assetctl": assetVersion(), "editor": "jianying MCP", "capcut": M{"transport": "https", "command": "capcut doctor"}, "hf": hfVersion(), "media": "ffmpeg/ffprobe", "cutcli": installed(binary("cutcli")), "libtv": installed(binary("libtv")), "codexOnly": []string{"video-tool:video-understanding"}, "missing": missing("editor", "hf", "media", "libtv", "cutcli", "clips", "asset", "quark")}, 0)
 }
 
 const hfCommands = "init info compositions timeline lint check snapshot preview render media-treatment grade-compare keyframes compare"

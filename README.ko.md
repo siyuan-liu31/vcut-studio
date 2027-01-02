@@ -10,9 +10,11 @@
 
 **바닷가에서 찍은 그 장면, 파일 이름까지 기억해야 할까요?**
 
-**[VCut v0.9.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.9.0)** · macOS / Windows / Linux
+**[VCut v0.10.0 다운로드](https://github.com/siyuan-liu31/vcut-studio/releases/tag/v0.10.0)** · macOS / Windows / Linux
 
-**v0.9.0 · 여러 컷을 한 번에 검색하세요.** 호환되는 Manjian 환경에서 `vcut find --source clips --batch shots.json --suggest --compact`를 실행하면 조건에 맞는 결과와 추가 후보를 구분해 볼 수 있습니다. 자세한 옵션은 `vcut help find`에서 확인하세요.
+**v0.10.0** · `vcut editor`로 설정을 확인하고 [타임라인](docs/otioz.md)을 OTIOZ, STDraft 또는 MP4로 내보내세요.
+
+**여러 컷을 한 번에 검색하세요.** 호환되는 Manjian 환경에서 `vcut find --source clips --batch shots.json --suggest --compact`를 실행하면 조건에 맞는 결과와 추가 후보를 구분해 볼 수 있습니다. 자세한 옵션은 `vcut help find`에서 확인하세요.
 
 **레퍼런스 영상의 색감을 다른 영상에도 적용하세요.** 스타일을 로컬에 저장하고 강도를 비교할 수 있습니다. 영상이 바뀌면 장면마다 다시 매칭합니다.　[스타일 설치 방법](docs/color.md#本机调色风格库) · [선택적 시각 모델](docs/color.md#安装可选模型)
 
@@ -25,6 +27,10 @@
 **오프라인 검색** · **Go 실행 파일 하나** · **JSON 출력** · **[MIT](LICENSE)**
 
 [설치](#소스에서-빌드) · [편집 예제](#2초짜리-영상부터-만들어-보기) · [Codex에서 사용](#codex로-사용하기) · [AnimeFlow](https://github.com/siyuan-liu31/animeflow/blob/main/README.ko.md)
+
+`vcut voice convert`로 [로컬에서 노래 음색을 변환](docs/voice.md)하고 반주를 유지하거나 보컬만 내보낼 수 있습니다. 별도 모델 환경은 `vcut deps voice`로 확인하세요.
+
+VCut은 [CapCut 클라우드 편집](docs/capcut.md)을 지원합니다. `vcut capcut doctor`로 연결을 확인하세요.
 
 ## 일러스트 한 장으로 그린 스크린 MP4 만들기
 

@@ -13,11 +13,14 @@ const overview = `VCut Studio · 视频剪辑与生成
   plugins | deps | media probe / frame / cut | hf lint / check / timeline / render
   color analyze / match / preview / apply / lut / style  参考调色与风格库
   repair subtitles / watermark / both  自动去字幕、角标或同时处理，另有 ocr / fill / colors
+  voice convert 歌曲 --reference 音色  本地换音色、分离人声并保留伴奏
   animate 图片 输出.mp4  单图动漫微动与绿幕导出
   fx list / plan  特效池、音轨起音与逐镜动效设计
   motion analyze   参考运动、切镜与回放识别
   upscale | interpolate | enhance (动漫用 --engine anime，旧流程用 Topaz / SVFI)
   captions presets / apply  本机个人字幕预设
+  editor | timeline export | otioz pack  时间线与交付
+  capcut  国际版云剪辑，详见 vcut help capcut
   doctor | project list / state / open / create
   ai create / edit | hub create / edit | task status / wait / cancel
   preview | export | tools | mcp call / serve | notice
@@ -26,6 +29,9 @@ const overview = `VCut Studio · 视频剪辑与生成
 vcut help <命令、官方工具名、errors 或 all>     vcut help mcp`
 
 var pages = map[string]string{
+	"capcut": capcutHelp,
+	"editor": editorHelp, "timeline": timelineHelp,
+	"otioz": otiozHelp,
 	"captions": `vcut captions presets
 vcut captions apply --preset 名称 --track 1 --input copy.json --output styled.json [--run]
 macOS 剪映个人文字预设。仅处理离线副本的底部单样式字幕。--track 是 tracks 数组下标，从 0 开始，可重复指定多轨。
@@ -80,7 +86,7 @@ quark  --parent 目录FID --type mix|video|album|doc|audio|dir|package|other|app
 例  vcut quark search 片头 --type video
 不下载、转存或分享。需要账号授权时交给官方 Skill。非空 notice.text 须原样展示。`,
 	"plugins": `vcut plugins  列出工具版本、缺失依赖和仅限 Codex 调用的能力。`,
-	"deps": `vcut deps [animate|repair|ocr|lama|raft|sttn|sttn-auto|sttn-det|local|visual|color|vision|anime|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
+	"deps": `vcut deps [otioz|capcut|capcut-upload|voice|animate|repair|ocr|lama|raft|sttn|sttn-auto|sttn-det|local|visual|color|vision|anime|topaz|svfi|enhance|editor|media|probe|hf|clips|asset|quark|cutcli|libtv|install|hf-install|codex]...
 按功能检查依赖，缺项返回 E_DEP 与安装建议。不会自动安装。
 例  vcut deps media hf`,
 	"repair": `vcut repair subtitles|watermark|both 输入 输出.mp4 [--run]
@@ -100,6 +106,15 @@ vcut repair colors 原片 成片   对比视频流色彩标签，查看 differen
 vcut repair fill 原帧.png 剩余遮罩.png 输出.png [--run]
 支持同名 PNG 目录。灰度值 >=128 的区域用本地 LaMa 补绘，先借帧再提供剩余遮罩。
 默认预检，不覆盖。预检看 modelStatus，成片看 modelCounts 和 modelRanges。检查 vcut deps repair ocr lama，选装 vcut deps sttn raft。见 docs/repair.md。`,
+	"voice": `vcut voice convert 输入音频 [更多音频...] --reference 音色.wav [--output 输出.wav] [--run]
+本地 Seed-VC 歌曲换音色。默认 Kim Vocal 2 分轨，换声后对齐并回混原立体声伴奏。
+默认仅预检，不下载、不上传、不覆盖。--run 才执行。先用 vcut deps voice 检查本机环境。
+--start 秒 --duration 秒  选择至少 1 秒的唱段，省略时从开头到结尾。--steps 1..100，默认 36。
+--dry-input   输入已是干声，跳过分轨，输出单声道。--vocals-only  分轨后只输出换声干声。
+--vocal-output 人声.wav   混音之外另存对齐的换声干声，供口型驱动。只支持单曲混音。
+--output-dir 已有目录  批量或单曲输出，默认原目录，每首另存 <原名>.converted.wav。
+单曲可改用 --output。参考音色使用前 25 秒，建议 5–15 秒清晰独唱或对白。只用获准的本地素材。
+见 docs/voice.md。`,
 	"animate": `vcut animate 人物.png 绿幕.mp4 [--background green|original|city] [--run]
 vcut animate 已有动图.webp 视频.mp4 --from-webp [--lossless] [--run]
 静态 PNG、JPEG、WebP ≤20 MiB。默认纯绿 #00FF00。original 保留原景，city 使用暮色城市。
@@ -275,7 +290,7 @@ func help(args []string) int {
 	}
 	if k == "all" {
 		fmt.Println(overview)
-		for _, n := range strings.Fields("index find similar tag plugins deps quark media repair color animate motion fx enhance hf install update project ai task preview export mcp captions legacy libtv errors") {
+		for _, n := range strings.Fields("index find similar tag plugins deps quark media repair color voice animate motion fx enhance hf install update project ai task preview export mcp editor timeline otioz capcut captions legacy libtv errors") {
 			fmt.Println("\n" + pages[n])
 		}
 		fmt.Println(generic)

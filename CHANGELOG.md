@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.10.0 · 2027-01-02 · Timeline export, CapCut and local voice conversion
+
+- Export a frame-based timeline as Jianying OTIOZ, a CapCut STDraft snapshot or a local MP4. Existing projects keep their editor. Cloud operations require a separate command.
+- Connect to CapCut over OAuth and convert singing voices locally with a separately installed Seed-VC runtime.
+
+- 新增 `vcut editor` 与 `vcut timeline export`。用同一份帧清单在本地生成剪映 OTIOZ、CapCut STDraft 或 MP4 预览。
+
+- 新增 `vcut capcut`，支持国际版官方 MCP 的 OAuth 登录、素材上传、AI 粗剪、云草稿和渲染。国内剪映命令保持不变。
+
+- 新增 `vcut voice convert`。按参考音色在本地转换歌曲人声，支持保留伴奏、单独导出人声、选段和批处理。离线模型另行配置。
+
 ## v0.9.0 · 2027-01-01 · Batch clip search
 
 - 新版漫剪工作室支持按人物、作品和动作批量找镜头。严格命中、补查建议和可选的图文复核队列分开返回，可用种子复现排序。
